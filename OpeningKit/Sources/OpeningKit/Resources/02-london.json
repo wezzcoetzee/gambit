@@ -1,0 +1,100 @@
+{
+  "id": "london",
+  "name": "London System",
+  "level": "beginner",
+  "side": "white",
+  "summary": "One setup against almost everything: pawns on d4, e3 and c3, the dark bishop outside the chain on f4, knights on f3 and d2.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "d4", "why": "Takes the centre with a pawn the queen already protects." },
+        { "san": "d5", "weight": 60, "why": "Black stops e4 and takes an equal share." },
+        { "san": "Bf4", "name": "London System", "why": "The bishop comes out before e3 shuts it in. This move defines the opening." },
+        { "san": "Nf6", "weight": 60, "why": "Natural development." },
+        { "san": "e3", "why": "Supports d4 and opens the light bishop." },
+        { "san": "e6", "weight": 100, "why": "Black builds a solid centre." },
+        { "san": "Nf3", "why": "Controls e5, the square your whole setup is built around." },
+        { "san": "c5", "weight": 100, "why": "Black challenges d4." },
+        { "san": "c3", "why": "Keeps the d4 point solid. If Black takes, you recapture with a pawn." },
+        { "san": "Nc6", "weight": 100, "why": "More pressure on d4." },
+        { "san": "Nbd2", "why": "The knight belongs on d2 here because c3 is taken. It supports e4 later." },
+        { "san": "Bd6", "weight": 100, "why": "Black offers to trade off your best piece." },
+        { "san": "Bg3", "why": "Keep the tension. If Black takes, hxg3 opens the h-file for your rook." },
+        { "san": "O-O", "weight": 100, "why": "Black castles." },
+        { "san": "Bd3", "why": "The bishop aims at h7, the target of your kingside play." }
+      ],
+      "plan": {
+        "title": "The London pyramid",
+        "ideas": [
+          "Castle short, then plant a knight on e5.",
+          "With the knight on e5, f4 builds an attack against the king.",
+          "If Black is slow, break in the centre with e4."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 Bf4",
+      "moves": [
+        { "san": "c5", "weight": 25, "why": "Black hits d4 early and prepares Qb6 against b2, which your bishop left undefended." },
+        { "san": "e3", "why": "Hold d4. Do not take on c5 and give up the centre." },
+        { "san": "Nc6", "weight": 100, "why": "More pressure on d4." },
+        { "san": "c3", "why": "Solid, and it lets the queen reach b3." },
+        { "san": "Qb6", "weight": 100, "trap": "The b2 pawn is attacked. Defending it passively with Qc1 gives Black the initiative.", "why": "The standard attempt to punish the early bishop move." },
+        { "san": "Qb3", "why": "Meet the queen with your queen. A trade on b3 opens the a-file for your rook." },
+        { "san": "c4", "weight": 100, "why": "Black gains space with tempo on your queen." },
+        { "san": "Qc2", "why": "Step back. The queen now supports the e4 break." }
+      ],
+      "plan": {
+        "title": "Undermine the c4 chain",
+        "ideas": [
+          "Nd2, then e4 to break in the centre.",
+          "b3 attacks the head of Black's pawn chain.",
+          "Black's queen on b6 no longer has a target."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 Bf4",
+      "moves": [
+        { "san": "Bf5", "weight": 15, "why": "Black copies your idea and brings the bishop out too." },
+        { "san": "c4", "why": "Break the symmetry. Black's bishop has left the queenside, so attack there." },
+        { "san": "e6", "weight": 100, "why": "Supports d5." },
+        { "san": "Nc3", "why": "More pressure on d5." },
+        { "san": "Nf6", "weight": 100, "why": "Defends d5 again." },
+        { "san": "Qb3", "why": "Hits b7, the pawn the bishop used to protect." }
+      ],
+      "plan": {
+        "title": "Target b7",
+        "ideas": [
+          "Black must spend a move on b7. Use it to develop with e3 and Nf3.",
+          "A trade on d5 opens the c-file for your rook.",
+          "Against Qb6, push c5 to gain space with tempo."
+        ]
+      }
+    },
+    {
+      "from": "d4",
+      "moves": [
+        { "san": "Nf6", "weight": 40, "why": "A flexible move. Black has not shown a pawn structure yet." },
+        { "san": "Bf4", "why": "The same bishop move. Your setup does not depend on what Black does." },
+        { "san": "g6", "name": "King's Indian setup", "weight": 100, "why": "Black will put the bishop on g7 and castle quickly." },
+        { "san": "Nf3", "why": "Develops and controls e5." },
+        { "san": "Bg7", "weight": 100, "why": "The bishop takes the long diagonal." },
+        { "san": "e3", "why": "A solid chain that blunts the g7 bishop." },
+        { "san": "O-O", "weight": 100, "why": "Black castles." },
+        { "san": "Be2", "why": "On e2, not d3. Against this setup d3 runs into the e5 and e4 pawn pushes." },
+        { "san": "d6", "weight": 100, "why": "Prepares e5 or Nh5 to hunt your bishop." },
+        { "san": "h3", "why": "Makes a home on h2 so the bishop survives Nh5." }
+      ],
+      "plan": {
+        "title": "London against a fianchetto",
+        "ideas": [
+          "Castle, then play c3 or c4 depending on how much space you want.",
+          "The bishop retreats to h2 if attacked and keeps eyeing d6.",
+          "Expand on the queenside with a4 and b4. Black plays on the kingside."
+        ]
+      }
+    }
+  ]
+}

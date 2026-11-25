@@ -1,0 +1,171 @@
+{
+  "id": "qgd",
+  "name": "Queen's Gambit Declined",
+  "level": "beginner",
+  "side": "black",
+  "summary": "Answer d4 with d5 and hold the centre with e6. Solid, easy to remember, and the same setup works against most of White's queen pawn systems.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "d4", "weight": 100, "why": "White opens with the queen's pawn." },
+        { "san": "d5", "why": "Take your share of the centre and stop e4." },
+        { "san": "c4", "name": "Queen's Gambit", "weight": 70, "why": "White offers a wing pawn to pull your d-pawn away from the centre." },
+        { "san": "e6", "name": "Queen's Gambit Declined", "why": "Decline. If White takes on d5 you recapture with a pawn and keep the centre." },
+        { "san": "Nc3", "weight": 70, "why": "More pressure on d5." },
+        { "san": "Nf6", "why": "Defends d5 and develops." },
+        { "san": "Bg5", "weight": 45, "why": "White pins the knight that defends d5." },
+        { "san": "Be7", "why": "Breaks the pin and prepares to castle." },
+        { "san": "e3", "weight": 100, "why": "White opens the light bishop." },
+        { "san": "O-O", "why": "King safe before anything else." },
+        { "san": "Nf3", "weight": 100, "why": "White finishes kingside development." },
+        { "san": "Nbd7", "why": "The knight supports f6 and prepares the c5 or e5 breaks. It must be this knight." },
+        { "san": "Rc1", "weight": 100, "why": "White puts a rook on the file that will open." },
+        { "san": "c6", "why": "A rock solid d5 point." }
+      ],
+      "plan": {
+        "title": "Free your game with trades",
+        "ideas": [
+          "When White moves the light bishop, take on c4 to win a tempo.",
+          "Then Nd5 offers trades that ease your cramped position.",
+          "Finish with the e5 or c5 break to free the bishop on c8."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 c4 e6 Nc3 Nf6 Bg5",
+      "moves": [
+        { "san": "Nbd7", "name": "Elephant Trap", "why": "A sound developing move that also sets a trap. The d5 pawn looks like it is hanging." },
+        { "san": "cxd5", "weight": 100, "why": "White trades in the centre." },
+        { "san": "exd5", "why": "Recapture with the pawn and open your light bishop." },
+        { "san": "Nxd5", "weight": 20, "trap": "White thinks your f6 knight is pinned and cannot recapture.", "why": "White grabs the pawn. This loses a piece." },
+        { "san": "Nxd5", "why": "Take anyway. You give up the queen for a moment." },
+        { "san": "Bxd8", "weight": 100, "why": "White takes the queen." },
+        { "san": "Bb4+", "why": "Check, and the only way to block is with the queen." },
+        { "san": "Qd2", "weight": 100, "why": "Forced." },
+        { "san": "Bxd2+", "why": "Win the queen back." },
+        { "san": "Kxd2", "weight": 100, "why": "Forced." },
+        { "san": "Kxd8", "why": "Collect the bishop. You are a full piece ahead." }
+      ],
+      "plan": {
+        "title": "A piece up",
+        "ideas": [
+          "Trade pieces whenever you can. Every trade makes the extra knight count for more.",
+          "Bring the king to safety on c7 after c6.",
+          "Develop the rooks to the open e-file."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5",
+      "moves": [
+        { "san": "e3", "weight": 80, "why": "White sees the trap and develops instead." },
+        { "san": "c6", "why": "Now d5 really does need support." },
+        { "san": "Bd3", "weight": 100, "why": "White's best diagonal, pointing at h7." },
+        { "san": "Be7", "why": "Break the pin." },
+        { "san": "Nf3", "weight": 100, "why": "White develops." },
+        { "san": "O-O", "why": "Castled with a sound structure." }
+      ],
+      "plan": {
+        "title": "Exchange structure",
+        "ideas": [
+          "Re8, then the knight goes f8 and g6 or e6.",
+          "Ne4 is your freeing move once it is supported.",
+          "Watch for b4 and b5 from White. Meet it with a6 or play on the kingside."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 c4 e6 Nc3 Nf6",
+      "moves": [
+        { "san": "cxd5", "name": "Exchange Variation", "weight": 30, "why": "White fixes the pawn structure early." },
+        { "san": "exd5", "why": "Pawn recapture. Your light bishop now has an open diagonal." },
+        { "san": "Bg5", "weight": 100, "why": "The usual pin." },
+        { "san": "c6", "why": "Support d5 and give the queen the c7 and b6 squares." },
+        { "san": "e3", "weight": 100, "why": "White opens the bishop." },
+        { "san": "Be7", "why": "Break the pin." },
+        { "san": "Bd3", "weight": 100, "why": "White takes the best diagonal." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Qc2", "weight": 100, "why": "Queen and bishop line up on h7 and stop Bf5." },
+        { "san": "Nbd7", "why": "Covers f6 again and heads for f8, where it guards h7." }
+      ],
+      "plan": {
+        "title": "Hold the kingside, then counter",
+        "ideas": [
+          "Re8 and Nf8 make the king completely safe.",
+          "Ne4 trades pieces and frees your position.",
+          "White will push b4 and b5. Be ready with a6 or counterplay on the e-file."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 c4 e6 Nc3 Nf6",
+      "moves": [
+        { "san": "Nf3", "weight": 25, "why": "White keeps the dark bishop flexible." },
+        { "san": "Be7", "why": "Your standard developing move." },
+        { "san": "Bf4", "weight": 100, "why": "The bishop goes to f4 instead of g5." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "e3", "weight": 100, "why": "White completes the pawn chain." },
+        { "san": "c5", "why": "With no pin on f6 you can hit the centre immediately." },
+        { "san": "dxc5", "weight": 100, "why": "White takes." },
+        { "san": "Bxc5", "why": "Recapture with an active bishop." }
+      ],
+      "plan": {
+        "title": "Active pieces, open centre",
+        "ideas": [
+          "Nc6 next, with pressure on d4.",
+          "You may get an isolated d-pawn. Keep your pieces active to make up for it.",
+          "A timely d4 push can free everything at once."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 c4 e6",
+      "moves": [
+        { "san": "Nf3", "weight": 30, "why": "White develops the king's knight first." },
+        { "san": "Nf6", "why": "The same setup as always." },
+        { "san": "g3", "name": "Catalan", "weight": 100, "why": "White will put the bishop on g2 and press on the long diagonal." },
+        { "san": "Be7", "why": "Develop and get ready to castle." },
+        { "san": "Bg2", "weight": 100, "why": "The Catalan bishop." },
+        { "san": "O-O", "why": "Castle before deciding what to do in the centre." },
+        { "san": "O-O", "weight": 100, "why": "White castles too." },
+        { "san": "dxc4", "why": "Take the pawn now. White has to spend time winning it back." },
+        { "san": "Qc2", "weight": 100, "why": "White goes after the c4 pawn." },
+        { "san": "a6", "why": "Prepares b5, either to hold the pawn or to gain time when White takes it." }
+      ],
+      "plan": {
+        "title": "Neutralise the long diagonal",
+        "ideas": [
+          "After Qxc4, play b5 and Bb7 to oppose the g2 bishop.",
+          "Nbd7 and c5 finish the job of equalising.",
+          "Do not cling to the extra pawn. Development matters more."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5",
+      "moves": [
+        { "san": "Bf4", "name": "London System", "weight": 30, "why": "White skips the gambit and plays a system." },
+        { "san": "Nf6", "why": "Develop normally." },
+        { "san": "e3", "weight": 100, "why": "White builds the usual pyramid." },
+        { "san": "c5", "why": "Challenge d4 before White is fully set up." },
+        { "san": "c3", "weight": 100, "why": "White supports d4." },
+        { "san": "Nc6", "why": "More pressure on d4." },
+        { "san": "Nd2", "weight": 100, "why": "White develops." },
+        { "san": "e6", "why": "Open the dark bishop." },
+        { "san": "Ngf3", "weight": 100, "why": "White finishes development." },
+        { "san": "Bd6", "why": "Offer to trade White's best piece." },
+        { "san": "Bg3", "weight": 100, "why": "White keeps the tension." },
+        { "san": "O-O", "why": "Castle. Do not take on g3 yourself, it opens the h-file for White." }
+      ],
+      "plan": {
+        "title": "Equal and comfortable",
+        "ideas": [
+          "b6 and Bb7 develop the last minor piece.",
+          "Qe7 supports the e5 break.",
+          "Keep a knight ready to challenge anything that lands on e5."
+        ]
+      }
+    }
+  ]
+}

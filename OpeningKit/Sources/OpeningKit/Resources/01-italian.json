@@ -1,0 +1,156 @@
+{
+  "id": "italian",
+  "name": "Italian Game",
+  "level": "beginner",
+  "side": "white",
+  "summary": "Open with the king's pawn, develop the knight and bishop toward f7, castle early and build a slow centre with c3 and d3.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "e4", "why": "Takes the centre and opens lines for the queen and the king's bishop." },
+        { "san": "e5", "weight": 100, "why": "Black claims an equal share of the centre." },
+        { "san": "Nf3", "why": "Develops a piece and attacks the e5 pawn." },
+        { "san": "Nc6", "weight": 80, "why": "The natural defence of e5." },
+        { "san": "Bc4", "name": "Italian Game", "why": "The bishop takes the diagonal that points at f7, the weakest square in Black's camp." },
+        { "san": "Bc5", "name": "Giuoco Piano", "weight": 45, "why": "Black mirrors you and eyes f2." },
+        { "san": "c3", "why": "Prepares d4 and takes b4 and d4 away from Black's pieces." },
+        { "san": "Nf6", "weight": 100, "why": "Develops and attacks the e4 pawn." },
+        { "san": "d3", "why": "Defends e4 solidly. You keep d4 in reserve for later." },
+        { "san": "d6", "weight": 100, "why": "Supports e5 and frees the light bishop." },
+        { "san": "O-O", "why": "King safe, rook ready for the centre." },
+        { "san": "O-O", "weight": 100, "why": "Black does the same." },
+        { "san": "Re1", "why": "Backs up e4 so the queen's knight can start its tour." }
+      ],
+      "plan": {
+        "title": "The slow Italian setup",
+        "ideas": [
+          "Route the queen's knight d2, f1, g3 to join the kingside.",
+          "Play h3 to stop a pin with Bg4, and Bb3 to keep your bishop safe from Na5.",
+          "When your pieces are ready, break with d4."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4",
+      "moves": [
+        { "san": "Nf6", "name": "Two Knights", "weight": 40, "why": "Black attacks e4 at once instead of developing the bishop." },
+        { "san": "d3", "why": "The solid answer. You defend e4 and keep your usual setup." },
+        { "san": "Bc5", "weight": 100, "why": "Black develops and you are back in familiar territory." },
+        { "san": "c3", "why": "Same idea as the main line: prepare d4, control b4 and d4." },
+        { "san": "d6", "weight": 100, "why": "Supports e5." },
+        { "san": "O-O", "why": "You have reached the main line position by a different move order." }
+      ],
+      "plan": {
+        "title": "Same setup, different road",
+        "ideas": [
+          "Nothing changed: Re1, then the knight goes d2, f1, g3.",
+          "Play h3 and Bb3 when needed.",
+          "Aim for d4 once everything is developed."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+      "moves": [
+        { "san": "Ng5", "why": "The sharp answer. Knight and bishop both hit f7 and Black must react now." },
+        { "san": "d5", "weight": 100, "why": "The only good defence. It blocks your bishop." },
+        { "san": "exd5", "why": "Wins a pawn and reopens the bishop's diagonal." },
+        { "san": "Na5", "weight": 60, "why": "The correct move. Black gives up the pawn and chases your bishop." },
+        { "san": "Bb5+", "why": "Keeps the bishop with a check before Black can take it." },
+        { "san": "c6", "weight": 100, "why": "Blocks the check and offers a second pawn trade." },
+        { "san": "dxc6", "why": "Take it. You stay a pawn ahead." },
+        { "san": "bxc6", "weight": 100, "why": "Black recaptures and attacks your bishop." },
+        { "san": "Be2", "why": "The safest retreat. It also covers the knight's way back." }
+      ],
+      "plan": {
+        "title": "A pawn up, behind in development",
+        "ideas": [
+          "Black will play h6. Drop the knight back to f3.",
+          "Castle quickly and play d3 or d4 to finish development.",
+          "Trade pieces. The extra pawn matters more in an endgame."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
+      "moves": [
+        { "san": "Nxd5", "weight": 40, "trap": "Taking back looks natural but leaves f7 defended only by the king.", "why": "A common mistake. Now you can sacrifice." },
+        { "san": "Nxf7", "name": "Fried Liver Attack", "why": "The knight forks queen and rook, so the king has to take it." },
+        { "san": "Kxf7", "weight": 100, "why": "Forced." },
+        { "san": "Qf3+", "why": "Check, and a second attacker on the d5 knight, which is pinned by your bishop." },
+        { "san": "Ke6", "weight": 100, "why": "The only way to hold the knight. The king walks into the middle of the board." },
+        { "san": "Nc3", "why": "A third attacker on d5. Black's king is stuck in the centre." }
+      ],
+      "plan": {
+        "title": "King hunt",
+        "ideas": [
+          "Pile up on the pinned d5 knight. Castle and bring a rook to e1.",
+          "Open the centre with d4 while the king is on e6.",
+          "Do not rush to win material back. The attack is worth more."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4",
+      "moves": [
+        { "san": "Be7", "name": "Hungarian Defence", "weight": 8, "why": "A passive setup. Black avoids all the sharp lines." },
+        { "san": "d4", "why": "Black is not fighting for d4, so take the centre immediately." },
+        { "san": "exd4", "weight": 100, "why": "Black trades rather than defend e5." },
+        { "san": "Nxd4", "why": "A strong central knight and more space." },
+        { "san": "Nf6", "weight": 100, "why": "Develops with an attack on e4." },
+        { "san": "Nc3", "why": "Defends e4 with a developing move." },
+        { "san": "O-O", "weight": 100, "why": "Black gets castled." },
+        { "san": "O-O", "why": "Development finished with more space than Black." }
+      ],
+      "plan": {
+        "title": "More space, free development",
+        "ideas": [
+          "Put a rook on e1 and the dark bishop on f4 or e3.",
+          "Keep the d4 knight. If Black trades it, recapture with the queen.",
+          "Your extra space means you should avoid easy piece trades."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4",
+      "moves": [
+        { "san": "Nd4", "name": "Blackburne Shilling Trap", "weight": 7, "trap": "Do not take e5. After Nxe5 Black plays Qg5, hitting the knight and g2 at once.", "why": "Black moves the same piece twice to bait you into grabbing e5." },
+        { "san": "Nxd4", "why": "The calm answer. Just trade off the knight." },
+        { "san": "exd4", "weight": 100, "why": "Black has a pawn on d4 and nothing developed." },
+        { "san": "c3", "why": "Attack the advanced pawn and open the centre while you are ahead in development." },
+        { "san": "dxc3", "weight": 100, "why": "Black takes, helping you develop." },
+        { "san": "Nxc3", "why": "Two pieces out against none." }
+      ],
+      "plan": {
+        "title": "Big lead in development",
+        "ideas": [
+          "Castle, then play d4 for a full centre.",
+          "Qb3 adds a second attacker on f7.",
+          "Open lines quickly before Black catches up."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3",
+      "moves": [
+        { "san": "Nf6", "name": "Petrov Defence", "weight": 20, "why": "Black ignores the threat to e5 and counterattacks e4." },
+        { "san": "Nxe5", "why": "Take the pawn. Black cannot simply copy you." },
+        { "san": "d6", "weight": 100, "trap": "If Black copies with Nxe4 instead, Qe2 wins material along the e-file.", "why": "Black kicks the knight first, then takes on e4." },
+        { "san": "Nf3", "why": "Retreat to the best square." },
+        { "san": "Nxe4", "weight": 100, "why": "Material is level again." },
+        { "san": "d4", "why": "Claim the centre and open the dark bishop." },
+        { "san": "d5", "weight": 100, "why": "Black supports the e4 knight." },
+        { "san": "Bd3", "why": "Develops and challenges the knight on e4." }
+      ],
+      "plan": {
+        "title": "Challenge the e4 knight",
+        "ideas": [
+          "Castle, then play c4 to undermine d5.",
+          "Re1 and Nc3 add pressure on the knight.",
+          "The position is symmetrical, so development speed decides it."
+        ]
+      }
+    }
+  ]
+}

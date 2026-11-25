@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+# Generated from project.yml by xcodegen
+Openings.xcodeproj/
+opening-trainer-mocks.html
+.impeccable/
+.swiftpm/
+dist/

@@ -1,0 +1,126 @@
+{
+  "id": "caro-kann",
+  "name": "Caro-Kann Defence",
+  "level": "beginner",
+  "side": "black",
+  "summary": "Answer e4 with c6 and d5. You get a solid centre and, unlike the French, your light bishop gets out before you play e6.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "e4", "weight": 100, "why": "White opens with the king's pawn." },
+        { "san": "c6", "name": "Caro-Kann Defence", "why": "Prepares d5 with a pawn ready to recapture." },
+        { "san": "d4", "weight": 85, "why": "White takes the full centre." },
+        { "san": "d5", "why": "Challenge e4 straight away." },
+        { "san": "Nc3", "name": "Classical Variation", "weight": 35, "why": "White defends e4 with a piece." },
+        { "san": "dxe4", "why": "Trade the centre pawn. This frees your pieces." },
+        { "san": "Nxe4", "weight": 100, "why": "White recaptures with a centralised knight." },
+        { "san": "Bf5", "why": "The point of the opening: the bishop comes out with tempo on the knight." },
+        { "san": "Ng3", "weight": 100, "why": "The knight retreats and attacks your bishop." },
+        { "san": "Bg6", "why": "Stay on the diagonal that controls e4 and c2." },
+        { "san": "h4", "weight": 100, "why": "White threatens h5 to trap the bishop." },
+        { "san": "h6", "trap": "Skip this and h5 wins the bishop. It has no squares.", "why": "Gives the bishop a retreat on h7." },
+        { "san": "Nf3", "weight": 100, "why": "White develops and eyes e5." },
+        { "san": "Nd7", "why": "Covers e5 so a white knight cannot land there." },
+        { "san": "h5", "weight": 100, "why": "White gains space and pushes the bishop back." },
+        { "san": "Bh7", "why": "The square you prepared." },
+        { "san": "Bd3", "weight": 100, "why": "White offers a bishop trade." },
+        { "san": "Bxd3", "why": "Trade. Your bishop has done its job and White's was the more dangerous one." },
+        { "san": "Qxd3", "weight": 100, "why": "White recaptures." },
+        { "san": "e6", "why": "Now the pawn chain is complete with no bad bishop stuck behind it." }
+      ],
+      "plan": {
+        "title": "Solid and fully developed",
+        "ideas": [
+          "Ngf6, Be7 and castle short.",
+          "Break with c5 to challenge d4.",
+          "The h5 pawn can become a weakness for White in the endgame."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5",
+      "moves": [
+        { "san": "e5", "name": "Advance Variation", "weight": 35, "why": "White grabs space and closes the centre." },
+        { "san": "Bf5", "why": "Bishop out before e6. This is why you played c6 and not e6." },
+        { "san": "Nf3", "weight": 100, "why": "Calm development." },
+        { "san": "e6", "why": "Solid chain, and the dark bishop is free." },
+        { "san": "Be2", "weight": 100, "why": "White prepares to castle." },
+        { "san": "c5", "why": "Attack the base of White's pawn chain." },
+        { "san": "O-O", "weight": 100, "why": "White castles." },
+        { "san": "Nc6", "why": "A second attacker on d4." }
+      ],
+      "plan": {
+        "title": "Pressure on d4",
+        "ideas": [
+          "Qb6 adds a third attacker on d4 and looks at b2.",
+          "The king's knight goes e7 then f5 or g6.",
+          "Trade on d4 only when it helps your pieces."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5",
+      "moves": [
+        { "san": "exd5", "name": "Exchange Variation", "weight": 30, "why": "White releases the tension." },
+        { "san": "cxd5", "why": "Recapture with the c-pawn. You keep a centre pawn and get a half-open c-file." },
+        { "san": "Bd3", "weight": 55, "why": "Stops your bishop from going to f5." },
+        { "san": "Nc6", "why": "Develops and attacks d4." },
+        { "san": "c3", "weight": 100, "why": "White supports d4." },
+        { "san": "Nf6", "why": "Normal development." },
+        { "san": "Bf4", "weight": 100, "why": "White takes the best diagonal." },
+        { "san": "Bg4", "why": "Since f5 is covered, the bishop comes out here with tempo on the queen." },
+        { "san": "Qb3", "weight": 100, "why": "White steps away and attacks b7." },
+        { "san": "Qd7", "why": "Defends b7 and keeps the bishop protected." }
+      ],
+      "plan": {
+        "title": "Minority attack",
+        "ideas": [
+          "Play e6 and Bd6 to trade off White's active bishop.",
+          "Castle short, then push b5 and b4 to crack the c3 pawn.",
+          "Rooks belong on the b and c files."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 exd5 cxd5",
+      "moves": [
+        { "san": "c4", "name": "Panov Attack", "weight": 45, "why": "White attacks d5 and accepts an isolated pawn for active pieces." },
+        { "san": "Nf6", "why": "Defend d5 with a piece." },
+        { "san": "Nc3", "weight": 100, "why": "More pressure on d5." },
+        { "san": "e6", "why": "Solid support for d5. The light bishop stays home in this line." },
+        { "san": "Nf3", "weight": 100, "why": "White develops." },
+        { "san": "Be7", "why": "Breaks any pin on the f6 knight in advance and prepares to castle." }
+      ],
+      "plan": {
+        "title": "Play against the isolated pawn",
+        "ideas": [
+          "Castle, then take on c4 when White's bishop has already moved.",
+          "Blockade the d4 pawn with a knight on d5.",
+          "Trade pieces. An isolated pawn gets weaker as the board empties."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6",
+      "moves": [
+        { "san": "Nc3", "name": "Two Knights Variation", "weight": 15, "why": "White develops knights first and delays d4." },
+        { "san": "d5", "why": "The same central strike." },
+        { "san": "Nf3", "weight": 100, "why": "Both knights are out." },
+        { "san": "Bg4", "why": "Pin the knight. With no pawn on d4 yet this is the most active square." },
+        { "san": "h3", "weight": 100, "why": "White asks the bishop a question." },
+        { "san": "Bxf3", "why": "Take. Retreating to h5 allows g4 and a dangerous attack." },
+        { "san": "Qxf3", "weight": 100, "why": "White has the bishop pair but you have no weaknesses." },
+        { "san": "e6", "why": "A solid centre on light squares, which suits you now your light bishop is gone." }
+      ],
+      "plan": {
+        "title": "Solid against the bishop pair",
+        "ideas": [
+          "Nf6, Be7 or Bb4, and castle.",
+          "Keep the centre closed. Bishops need open lines.",
+          "Nd7 supports e5 or c5 later."
+        ]
+      }
+    }
+  ]
+}
