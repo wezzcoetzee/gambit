@@ -13,21 +13,88 @@ final class ProgressStore {
     private static let storageKey = "cards"
 
     private var cards: [String: Card]
+    /// The time statuses are judged against. It moves forward when a card falls due, so views
+    /// that show statuses redraw while the app stays open.
+    private var now = Date.now
+    @ObservationIgnored private var wake: Task<Void, Never>?
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        cards = defaults.data(forKey: Self.storageKey)
-            .flatMap { try? JSONDecoder().decode([String: Card].self, from: $0) } ?? [:]
+        cards = Self.load(from: defaults)
+        refresh()
     }
 
     func status(of node: MoveNode) -> Status {
         guard let card = cards[node.id] else { return .new }
-        return card.due <= .now ? .due : .learned
+        return card.due <= now ? .due : .learned
+    }
+
+    func count(_ status: Status, in moves: [MoveNode]) -> Int {
+        moves.filter { self.status(of: $0) == status }.count
+    }
+
+    /// Answered correctly at least once since the last miss. A learned move that falls due stays
+    /// learned, so progress does not shrink overnight; it shows as due as well.
+    func isLearned(_ node: MoveNode) -> Bool { (cards[node.id]?.streak ?? 0) > 0 }
+
+    func learned(in moves: [MoveNode]) -> Int { moves.filter(isLearned).count }
+
+    /// When a move the learner has played comes up for review next.
+    func due(of node: MoveNode) -> Date? { cards[node.id]?.due }
+
+    /// True until the learner has played a move in Spar or Review.
+    var isFresh: Bool { cards.isEmpty }
+
+    /// When the next card that is not due yet falls due.
+    var nextDue: Date? { cards.values.map(\.due).filter { $0 > now }.min() }
+
+    /// The opening to learn next: one with moves never played, preferring one already under way.
+    func suggestion(in openings: [Opening]) -> Opening? {
+        let open = openings.filter { count(.new, in: $0.decisions) > 0 }
+        return open.first { learned(in: $0.decisions) > 0 } ?? open.first
     }
 
     func record(_ node: MoveNode, correct: Bool) {
         cards[node.id] = Scheduler.grade(cards[node.id], correct: correct, now: .now)
         defaults.set(try? JSONEncoder().encode(cards), forKey: Self.storageKey)
+        refresh()
+    }
+
+    /// Moves `now` to the present and sleeps until the next card falls due.
+    private func refresh() {
+        now = .now
+        wake?.cancel()
+        guard let next = nextDue else { return }
+        wake = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(next.timeIntervalSinceNow))
+            guard !Task.isCancelled else { return }
+            self?.refresh()
+        }
+    }
+
+    /// Saved cards that no longer decode are moved aside rather than dropped, so the next save
+    /// cannot overwrite them and they can still be migrated by hand.
+    private static func load(from defaults: UserDefaults) -> [String: Card] {
+        guard let data = defaults.data(forKey: storageKey) else { return [:] }
+        do {
+            let cards = try JSONDecoder().decode([String: Card].self, from: data)
+            // Ids used to keep check marks ("…Bb5+"). Strip them so cards saved then still match.
+            return Dictionary(cards.map { (Position.bare($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
+        } catch {
+            defaults.set(data, forKey: "\(storageKey).unreadable-\(Int(Date.now.timeIntervalSince1970))")
+            defaults.removeObject(forKey: storageKey)
+            return [:]
+        }
+    }
+}
+
+extension Date {
+    /// "in 3 hours", "tomorrow". Formatted once per redraw, so it never ticks on its own.
+    var fromNow: String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        formatter.dateTimeStyle = .named
+        return formatter.localizedString(for: self, relativeTo: .now)
     }
 }

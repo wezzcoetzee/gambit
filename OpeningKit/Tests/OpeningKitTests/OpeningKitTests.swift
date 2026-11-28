@@ -40,6 +40,20 @@ func moveGenerationMatchesPublishedCounts(fen: String, depth: Int, expected: Int
     }
 }
 
+@Test func checkMarksDoNotMakeADifferentMove() throws {
+    func opening(_ lines: String) throws -> Opening {
+        try Opening(json: Data(#"{"id":"t","name":"T","level":"beginner","side":"white","summary":"","lines":[\#(lines)]}"#.utf8))
+    }
+    let mainLine = #"{"from":"","moves":[{"san":"e4","why":""},{"san":"f5","why":""},{"san":"Qh5+","why":""}]}"#
+
+    let continued = try opening(mainLine + #",{"from":"e4 f5 Qh5","moves":[{"san":"g6","why":""}]}"#)
+    #expect(continued.roots[0].children[0].children[0].children[0].id == "t:e4 f5 Qh5 g6")
+
+    #expect(throws: ContentError.self) {
+        try opening(mainLine + #",{"from":"e4 f5","moves":[{"san":"Qh5","why":""}]}"#)
+    }
+}
+
 @Test func schedulerSpacesCorrectAnswersAndResetsOnAMiss() {
     let now = Date(timeIntervalSince1970: 0)
     let day = 86_400.0

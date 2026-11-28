@@ -3,7 +3,12 @@ extension Position {
     /// Finds the legal move written as `san`. Check and annotation marks are optional.
     public func move(san: String) -> Move? {
         let wanted = Self.bare(san)
-        return legalMoves().first { Self.bare(self.san(for: $0)) == wanted }
+        // Writing SAN is costly, and every SAN but castling names its target square, so that
+        // rules out most moves first.
+        let castling = wanted.hasPrefix("O-O")
+        return legalMoves()
+            .filter { castling || wanted.contains($0.to.name) }
+            .first { Self.bare(self.san(for: $0)) == wanted }
     }
 
     /// Notation for a move from `legalMoves()`.
@@ -40,7 +45,8 @@ extension Position {
         return move.from.name
     }
 
-    private static func bare(_ san: String) -> String {
+    /// `san` without check and annotation marks, so "Bb5+" and "Bb5" read as the same move.
+    public static func bare(_ san: String) -> String {
         san.filter { !"+#!?".contains($0) }
     }
 }

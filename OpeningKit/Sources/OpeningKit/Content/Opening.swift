@@ -12,7 +12,8 @@ public struct Plan: Codable, Hashable, Sendable {
 
 /// One move in an opening tree, with the position it leads to.
 public struct MoveNode: Identifiable, Hashable, Sendable {
-    /// Opening id plus the moves played so far, stable across content edits that keep the line.
+    /// Opening id plus the moves played so far without check or annotation marks, stable across
+    /// content edits that keep the line.
     public let id: String
     public let move: Move
     public let san: String
@@ -85,10 +86,12 @@ public enum ContentError: Error, CustomStringConvertible {
     case illegalMove(opening: String, line: String)
     case unknownPrefix(opening: String, prefix: String)
     case duplicateMove(opening: String, san: String, prefix: String)
+    case nonPositiveWeight(opening: String, line: String)
 
     public var description: String {
         switch self {
         case let .illegalMove(opening, line): "\(opening): illegal move at the end of \"\(line)\""
+        case let .nonPositiveWeight(opening, line): "\(opening): weight must be above zero at the end of \"\(line)\""
         case let .unknownPrefix(opening, prefix): "\(opening): no earlier line reaches \"\(prefix)\""
         case let .duplicateMove(opening, san, prefix): "\(opening): \(san) is defined twice after \"\(prefix)\""
         }
@@ -124,10 +127,15 @@ private struct MoveSpec: Decodable {
 
 private final class Draft {
     let spec: MoveSpec
+    /// The move as matched and used in ids, so "Bb5" and "Bb5+" are the same move.
+    let key: String
     var plan: Plan?
     var children: [Draft] = []
 
-    init(_ spec: MoveSpec) { self.spec = spec }
+    init(_ spec: MoveSpec) {
+        self.spec = spec
+        key = Position.bare(spec.san)
+    }
 }
 
 extension Opening {
@@ -140,16 +148,17 @@ extension Opening {
         for line in file.lines {
             var cursor = root
             for san in line.from.split(separator: " ") {
-                guard let next = cursor.children.first(where: { $0.spec.san == san }) else {
+                let key = Position.bare(String(san))
+                guard let next = cursor.children.first(where: { $0.key == key }) else {
                     throw ContentError.unknownPrefix(opening: file.id, prefix: line.from)
                 }
                 cursor = next
             }
             for spec in line.moves {
-                guard !cursor.children.contains(where: { $0.spec.san == spec.san }) else {
+                let next = Draft(spec)
+                guard !cursor.children.contains(where: { $0.key == next.key }) else {
                     throw ContentError.duplicateMove(opening: file.id, san: spec.san, prefix: line.from)
                 }
-                let next = Draft(spec)
                 cursor.children.append(next)
                 cursor = next
             }
@@ -157,9 +166,14 @@ extension Opening {
         }
 
         func resolve(_ draft: Draft, after position: Position, trail: [String]) throws -> MoveNode {
-            let trail = trail + [draft.spec.san]
+            let trail = trail + [draft.key]
             guard let move = position.move(san: draft.spec.san) else {
                 throw ContentError.illegalMove(opening: file.id, line: trail.joined(separator: " "))
+            }
+            // The opponent picks replies by weight, so a reply that can never be picked is a mistake.
+            let weight = draft.spec.weight ?? Self.defaultWeight
+            guard weight > 0 else {
+                throw ContentError.nonPositiveWeight(opening: file.id, line: trail.joined(separator: " "))
             }
             let next = position.applying(move)
             return MoveNode(
@@ -168,7 +182,7 @@ extension Opening {
                 san: draft.spec.san,
                 why: draft.spec.why,
                 name: draft.spec.name,
-                weight: draft.spec.weight ?? Self.defaultWeight,
+                weight: weight,
                 trap: draft.spec.trap,
                 plan: draft.plan,
                 position: next,
