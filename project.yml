@@ -14,6 +14,8 @@ targets:
     sources: [App]
     dependencies:
       - package: OpeningKit
+    scheme:
+      testTargets: [OpeningsTests]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.openings.trainer
@@ -28,3 +30,16 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.board-games
+  OpeningsTests:
+    type: bundle.unit-test
+    supportedDestinations: [macOS]
+    sources: [AppTests]
+    dependencies:
+      - target: Openings
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        # xcodegen picks the iOS app layout for a multiplatform host; these tests run on macOS.
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Openings.app/Contents/MacOS/Openings
+        BUNDLE_LOADER: $(TEST_HOST)

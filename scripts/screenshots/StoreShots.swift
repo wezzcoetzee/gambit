@@ -1,0 +1,164 @@
+import OpeningKit
+import XCTest
+
+/// Walks the app with seeded progress and writes the App Store screenshots to $SHOTS_DIR, one
+/// PNG per screen, named `<nn>-<screen>.png`. iPhone runs in portrait, iPad in landscape.
+/// The board is played by tapping squares found through their accessibility labels.
+@MainActor
+final class StoreShots: XCTestCase {
+    enum Seed { case mixed, oneDue }
+
+    let out = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
+    var app = XCUIApplication()
+    /// Board geometry, measured from the a1 and h8 squares.
+    var origin = CGPoint.zero
+    var step = CGVector.zero
+
+    override func setUp() {
+        continueAfterFailure = false
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+    }
+
+    func test1Home() {
+        launch(.mixed)
+        shot("01-home")
+    }
+
+    func test2Learn() {
+        launch(.mixed)
+        open("Italian")
+        play("e2e4 e7e5 g1f3 b8c6 f1c4")
+        shot("02-learn")
+    }
+
+    func test3LearnBlack() {
+        launch(.mixed)
+        open("Caro")
+        play("e2e4")
+        shot("03-learn-black")
+    }
+
+    func test4Spar() {
+        launch(.mixed)
+        open("Italian")
+        button("Spar")
+        wait(1.2)
+        play("e2e4")
+        wait(1.5)
+        play("g1f3")
+        wait(1.5)
+        shot("04-spar")
+    }
+
+    func test5Review() {
+        launch(.oneDue)
+        button("Review")
+        wait(1.2)
+        play("e2e4")
+        wait(1)
+        shot("05-review")
+    }
+
+    // MARK: Helpers
+
+    func launch(_ seed: Seed) {
+        app.terminate()
+        app = XCUIApplication()
+        // Seeded progress, and every opening starts at the start position in Learn.
+        app.launchArguments = ["-cards", plist(cards(seed)), "-learnLine", "{}"]
+        app.launch()
+        wait(1)
+    }
+
+    func open(_ prefix: String) {
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+        XCTAssert(row.waitForExistence(timeout: 20), "no row \(prefix)")
+        row.tap()
+        wait(1)
+    }
+
+    func button(_ prefix: String) {
+        let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", prefix)).firstMatch
+        XCTAssert(match.waitForExistence(timeout: 20), "no button \(prefix)")
+        match.tap()
+        wait(0.6)
+        step = .zero
+    }
+
+    func measureBoard() {
+        guard let a1 = square("a1"), let h8 = square("h8") else { return XCTFail("board not found") }
+        origin = a1
+        step = CGVector(dx: (h8.x - a1.x) / 7, dy: (h8.y - a1.y) / 7)
+    }
+
+    func square(_ name: String) -> CGPoint? {
+        let element = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ","))
+            .firstMatch
+        guard element.waitForExistence(timeout: 20) else { return nil }
+        return CGPoint(x: element.frame.midX, y: element.frame.midY)
+    }
+
+    /// Plays "e2e4"-style moves by tapping the from square, then the to square.
+    func play(_ moves: String) {
+        if step == .zero { measureBoard() }
+        for move in moves.split(separator: " ") {
+            tap(String(move.prefix(2)))
+            tap(String(move.dropFirst(2)))
+            wait(0.4)
+        }
+    }
+
+    func tap(_ name: String) {
+        let file = CGFloat(name.unicodeScalars.first!.value - 97)
+        let rank = CGFloat(Int(String(name.last!))! - 1)
+        let point = CGPoint(x: origin.x + step.dx * file, y: origin.y + step.dy * rank)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+    }
+
+    func shot(_ name: String) {
+        wait(0.8)
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+        try? png.write(to: URL(fileURLWithPath: "\(out)/\(name).png"))
+    }
+
+    func wait(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+
+    // MARK: Seed
+
+    /// Progress that looks lived in: some moves learned, some due, some new, one opening finished.
+    func cards(_ seed: Seed) -> [String: [String: Double]] {
+        let openings = (try? Library.load()) ?? []
+        let now = Date().timeIntervalSinceReferenceDate
+        let day = 86_400.0
+        var cards: [String: [String: Double]] = [:]
+        func card(_ node: MoveNode, streak: Int, days: Double) {
+            cards[node.id] = ["streak": Double(streak), "due": now + days * day]
+        }
+        for opening in openings {
+            let moves = opening.decisions
+            switch (seed, opening.id) {
+            case (.mixed, "italian"):
+                for (index, node) in moves.enumerated() {
+                    if index < 7 { card(node, streak: 2, days: 3) } else if index < 10 { card(node, streak: 1, days: -1) }
+                }
+            case (.mixed, "london"):
+                for (index, node) in moves.prefix(6).enumerated() { card(node, streak: 1, days: index == 5 ? -2 : 5) }
+            case (.mixed, "qgd"):
+                moves.forEach { card($0, streak: 4, days: 20) }
+            case (.oneDue, "italian"):
+                for (index, node) in moves.enumerated() where index < 6 { card(node, streak: 2, days: index == 0 ? -1 : 4) }
+            default:
+                break
+            }
+        }
+        return cards
+    }
+
+    /// An old-style plist data literal, which UserDefaults reads from the launch arguments.
+    func plist(_ cards: [String: [String: Double]]) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: cards)) ?? Data("{}".utf8)
+        return "<" + data.map { String(format: "%02x", $0) }.joined() + ">"
+    }
+}
