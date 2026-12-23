@@ -189,6 +189,7 @@ extension Opening {
                 throw ContentError.nonPositiveWeight(opening: file.id, line: trail.joined(separator: " "))
             }
             let next = position.applying(move)
+            let children = try draft.children.map { try resolve($0, after: next, trail: trail) }
             return MoveNode(
                 id: "\(file.id):\(trail.joined(separator: " "))",
                 move: move,
@@ -199,7 +200,9 @@ extension Opening {
                 trap: draft.spec.trap,
                 plan: draft.plan,
                 position: next,
-                children: try draft.children.map { try resolve($0, after: next, trail: trail) }
+                // The opponent's commonest reply comes first. The learner's moves keep the file's order,
+                // which puts the recommended one first.
+                children: next.sideToMove == file.side ? children : children.sorted { $0.weight > $1.weight }
             )
         }
 

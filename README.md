@@ -7,20 +7,29 @@ you reach.
 - **Learn**: walk the tree. Every position lists the moves that follow and how common they are.
 - **Spar**: play the opening against a scripted opponent. It tries replies you haven't played
   yet, then the common ones, and can replay a line or move on to another from its last fork.
+- **Coach**: play a wrong move and the board shows the reply that punishes it, with what it costs.
+- **Play on**: a line ends where the game begins, so carry on against the built-in engine. Beat
+  Casual, Club and Strong to win an opening's three crowns. The first two warn you before a blunder.
 - **Review**: every move you have played comes back on a spaced schedule, a missed one at once.
   A quiet notification (provisional, so there is no permission prompt) says when moves are due.
+- **Rush**: 90 seconds and three lives to answer positions from the openings you know. Misses go
+  to Review.
+
+Ten openings make a full repertoire. White: the Italian, London and Vienna, plus an answer to the
+Sicilian, French, Caro-Kann and the sidelines. Black: the Caro-Kann against 1.e4, and the Queen's
+Gambit Declined or King's Indian against 1.d4. Each has its own colour, which its board takes on.
 
 <p>
-  <img src="docs/screenshots/iphone/01-home.png" width="160" alt="Home: openings with progress and moves due">
+  <img src="docs/screenshots/iphone/01-home.png" width="160" alt="Home: streak, what to learn next, Review, Rush and the openings">
   <img src="docs/screenshots/iphone/02-learn.png" width="160" alt="Learn: the Italian after 3.Bc4, with Black's replies">
-  <img src="docs/screenshots/iphone/03-learn-black.png" width="160" alt="Learn as Black: the Caro-Kann after 1.e4">
-  <img src="docs/screenshots/iphone/04-spar.png" width="160" alt="Spar: the learner's move against the opponent's reply">
-  <img src="docs/screenshots/iphone/05-review.png" width="160" alt="Review: a due move answered right first time">
+  <img src="docs/screenshots/iphone/06-coach.png" width="160" alt="Coach: an arrow shows the reply that punishes a wrong move">
+  <img src="docs/screenshots/iphone/08-game.png" width="160" alt="Play on: a warning before a blunder against the engine">
+  <img src="docs/screenshots/iphone/09-rush.png" width="160" alt="Rush: a position, the score, lives and the clock">
 </p>
 
 <p>
-  <img src="docs/screenshots/ipad/02-learn.png" width="410" alt="Learn on iPad, board and panel side by side">
-  <img src="docs/screenshots/ipad/04-spar.png" width="410" alt="Spar on iPad">
+  <img src="docs/screenshots/ipad/01-home.png" width="410" alt="Home on iPad">
+  <img src="docs/screenshots/ipad/08-game.png" width="410" alt="Play on, on iPad">
 </p>
 
 ## Run
@@ -31,8 +40,10 @@ open Openings.xcodeproj  # run the Openings scheme on a simulator or My Mac
 ```
 
 ```sh
-cd OpeningKit && swift test                                                # rules and content
-xcodebuild test -project Openings.xcodeproj -scheme Openings -destination 'platform=macOS'  # app
+(cd OpeningKit && swift test)  # rules, content and engine
+# app, signed ad hoc so it needs no team
+xcodebuild test -project Openings.xcodeproj -scheme Openings -destination 'platform=macOS,arch=arm64' \
+  CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
 ```
 
 ## Build for Mac
@@ -54,8 +65,7 @@ scripts/screenshots/make-screenshots.sh   # writes docs/screenshots/{iphone,ipad
 
 It takes the App Store screenshots: iPhone 6.9" (1320×2868, portrait) and iPad 13" (2752×2064,
 landscape). It builds the app with the UI test in `scripts/screenshots/StoreShots.swift` in a
-throwaway Xcode project, seeds some progress, and plays through Home, Learn (White and Black),
-Spar and Review. It creates its own two simulators, sets the status bar to 9:41, and deletes them
+throwaway Xcode project, seeds some progress, and plays through every screen. It creates its own two simulators, sets the status bar to 9:41, and deletes them
 when it's done. Run it again after a visible change; the README shows these files.
 
 ## Icon
@@ -70,18 +80,20 @@ the rounded macOS icon at every size. Run it again after changing the drawing.
 |---|---|
 | `OpeningKit/Sources/OpeningKit/Chess` | Board, legal move generation, algebraic notation |
 | `OpeningKit/Sources/OpeningKit/Content` | Opening tree model and loader |
+| `OpeningKit/Sources/OpeningKit/Engine` | The chess engine behind the coach and Play on |
 | `OpeningKit/Sources/OpeningKit/Review` | Spaced repetition schedule |
 | `OpeningKit/Sources/OpeningKit/Resources` | One JSON file per opening |
 | `App` | SwiftUI app, shared by iOS and macOS |
-| `AppTests` | Drill and review behaviour, run on macOS |
-| `scripts` | Mac DMG build, the icon renderer and the App Store screenshots |
+| `AppTests` | Drill, review, game and Rush behaviour, run on macOS |
+| `scripts` | Mac DMG build, the icon renderer, the sound effects and the App Store screenshots |
 | `docs/screenshots` | App Store screenshots, shown above |
 
 ## Adding an opening
 
 Add a JSON file to `Resources`. The file name sets its position in the list. An opening is a
 flat list of lines, and each line continues from the moves in `from`, so shared moves are
-written once:
+written once. `hue` (0 to 1) is its colour; stay away from red and gold, which the board uses for
+wrong and last moves:
 
 ```json
 {
@@ -95,5 +107,6 @@ written once:
 ```
 
 `weight` is how often the opponent plays that reply relative to its siblings, and must be above
-zero. The tests fail if a move is illegal or a weight is not positive, or if a line ends on the
+zero. Replies are listed
+most common first. The tests fail if a move is illegal or a weight is not positive, or if a line ends on the
 opponent's move or without a plan.

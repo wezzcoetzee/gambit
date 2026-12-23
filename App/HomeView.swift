@@ -18,6 +18,9 @@ struct HomeView: View {
     let openings: [Opening]
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dynamicTypeSize) private var typeSize
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
     @State private var router = Router()
     @AppStorage(Sound.settingKey) private var sound = true
     @AppStorage(BoardTheme.settingKey) private var boardTheme = BoardTheme.opening
@@ -45,6 +48,10 @@ struct HomeView: View {
             }
             .background(.black)
             .navigationTitle("Openings")
+            #if os(iOS)
+            // A large title sits at the screen's edge, away from the width-capped content on iPad.
+            .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
+            #endif
             .toolbar { ToolbarItem(placement: .primaryAction) { settings } }
             .navigationDestination(for: Router.Route.self) { route in
                 switch route {

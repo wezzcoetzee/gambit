@@ -33,7 +33,8 @@ final class StoreShots: XCTestCase {
 
     func test3LearnBlack() {
         launch(.mixed)
-        open("Caro")
+        app.swipeUp(velocity: .fast)
+        open("Caro-Kann Defence")
         play("e2e4")
         shot("03-learn-black")
     }
@@ -88,8 +89,6 @@ final class StoreShots: XCTestCase {
         button("Rush")
         wait(1)
         shot("09-rush")
-        button("End run")
-        shot("10-rush-results")
     }
 
     // MARK: Helpers

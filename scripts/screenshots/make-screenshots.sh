@@ -51,13 +51,16 @@ schemes:
 EOF
 (cd $WORK && xcodegen generate --quiet)
 
+# A new simulator takes minutes to boot the first time, so it does that during the build.
+xcrun simctl boot $IPHONE
+xcrun simctl boot $IPAD
+
 echo "Building…"
 xcodebuild build-for-testing -project $WORK/Shots.xcodeproj -scheme Shots -destination "id=$IPHONE" \
   -derivedDataPath $WORK/dd -quiet
 
 capture() {
   local SIM=$1 DEVICE=$2
-  xcrun simctl boot $SIM
   xcrun simctl bootstatus $SIM >/dev/null
   xcrun simctl status_bar $SIM override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
