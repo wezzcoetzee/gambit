@@ -1,0 +1,140 @@
+{
+  "id": "french-advance",
+  "name": "French Advance",
+  "level": "intermediate",
+  "side": "white",
+  "hue": 0.57,
+  "summary": "Your answer to 1...e6. Push e5, lock in Black's light bishop and squeeze. Black attacks d4, you hold it.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "e4", "why": "Your usual first move." },
+        { "san": "e6", "name": "French Defence", "weight": 100, "why": "Black prepares d5 and accepts a cramped bishop on c8." },
+        { "san": "d4", "why": "Take the centre you are offered." },
+        { "san": "d5", "weight": 100, "why": "Black challenges e4." },
+        { "san": "e5", "name": "Advance Variation", "why": "Gain space. The pawn on e5 takes f6 from Black's knight." },
+        { "san": "c5", "weight": 90, "why": "Black attacks the base of your chain." },
+        { "san": "c3", "why": "Support d4 with a pawn." },
+        { "san": "Nc6", "weight": 90, "why": "A second attacker on d4." },
+        { "san": "Nf3", "why": "A second defender." },
+        { "san": "Qb6", "weight": 60, "why": "A third attacker, also looking at b2." },
+        { "san": "a3", "why": "Prepares b4 to take over the queenside." },
+        { "san": "Nh6", "weight": 50, "why": "The knight heads for f5 to hit d4 again." },
+        { "san": "b4", "why": "Gain space and settle matters." },
+        { "san": "cxd4", "weight": 100, "why": "Black releases the tension." },
+        { "san": "cxd4", "why": "Recapture toward the centre." },
+        { "san": "Nf5", "weight": 100, "why": "Three pieces hit d4." },
+        { "san": "Bb2", "why": "Three pieces defend it. The chain holds." }
+      ],
+      "plan": {
+        "title": "Hold d4, then expand",
+        "ideas": [
+          "Play Bd3 or Be2 and castle.",
+          "Nc3 to a4 bothers the queen and eyes c5.",
+          "g4 kicks the f5 knight once your king is safe."
+        ]
+      }
+    },
+    {
+      "from": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3",
+      "moves": [
+        { "san": "c4", "weight": 50, "why": "Black stops b4 by closing the queenside." },
+        { "san": "Nbd2", "why": "Get ready to break with b3." },
+        { "san": "Na5", "weight": 100, "why": "Black stops b3." },
+        { "san": "Be2", "why": "With the queenside shut, the game moves to your side of the board." },
+        { "san": "Bd7", "weight": 100, "why": "Black finishes developing there." },
+        { "san": "O-O", "why": "Castle, then start the attack." }
+      ],
+      "plan": {
+        "title": "The kingside is yours",
+        "ideas": [
+          "Re1, Nf1 and g3 or h4 build slowly.",
+          "Black's queenside pieces are far from the king.",
+          "b3 can still open lines at the right moment."
+        ]
+      }
+    },
+    {
+      "from": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6",
+      "moves": [
+        { "san": "Bd3", "name": "Milner-Barry Gambit", "why": "The fun option. Offer d4 for a big lead in development." },
+        { "san": "cxd4", "weight": 100, "why": "Black takes the first pawn." },
+        { "san": "cxd4", "why": "Recapture." },
+        { "san": "Nxd4", "weight": 35, "trap": "There is a check on b5 waiting.", "why": "Black takes the second one too soon." },
+        { "san": "Nxd4", "why": "Trade." },
+        { "san": "Qxd4", "weight": 100, "why": "The queen takes and has no defender." },
+        { "san": "Bb5+", "why": "Discovered attack. The bishop checks and your queen takes hers next." }
+      ],
+      "plan": {
+        "title": "The queen is gone",
+        "ideas": [
+          "Qxd4 next, whatever Black blocks with.",
+          "Develop calmly. You are a queen up.",
+          "Trade everything you can."
+        ]
+      }
+    },
+    {
+      "from": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4",
+      "moves": [
+        { "san": "Bd7", "weight": 65, "why": "The correct move. It stops Bb5+ first." },
+        { "san": "O-O", "why": "Offer the pawn for real." },
+        { "san": "Nxd4", "weight": 100, "why": "Black takes." },
+        { "san": "Nxd4", "why": "Trade the defender." },
+        { "san": "Qxd4", "weight": 100, "why": "A pawn up, with the queen in the open." },
+        { "san": "Nc3", "why": "Develop with the idea Nb5. Black is well behind." }
+      ],
+      "plan": {
+        "title": "Gambit play",
+        "ideas": [
+          "Engines prefer Black, but only with exact play that few people find.",
+          "Qe2, Be3 and Rac1 all come with gains of time.",
+          "Don't trade queens. You gave a pawn for activity."
+        ]
+      }
+    },
+    {
+      "from": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3",
+      "moves": [
+        { "san": "Bd7", "weight": 35, "why": "Flexible. Black keeps Qb6 and Nge7 in hand." },
+        { "san": "Be2", "why": "A modest square that keeps d4 covered by the queen." },
+        { "san": "Nge7", "weight": 100, "why": "Aims for f5." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Nf5", "weight": 60, "why": "Attacks d4 again." },
+        { "san": "dxc5", "why": "Take now, while Black must spend a move to recapture." },
+        { "san": "Bxc5", "weight": 100, "why": "Black recaptures." },
+        { "san": "Bd3", "why": "Hit the f5 knight and aim at the kingside." }
+      ],
+      "plan": {
+        "title": "Loosen the f5 knight",
+        "ideas": [
+          "b4 gains time on the c5 bishop.",
+          "Take on f5 if it wrecks Black's pawns.",
+          "Re1 keeps e5 rock solid."
+        ]
+      }
+    },
+    {
+      "from": "e4 e6 d4 d5 e5",
+      "moves": [
+        { "san": "b6", "weight": 8, "why": "Black wants to trade the bad bishop with Ba6." },
+        { "san": "c3", "why": "Solid first." },
+        { "san": "Ba6", "weight": 100, "trap": "After the trade, the knight on a6 has no defender.", "why": "The point of b6, played one move too early." },
+        { "san": "Bxa6", "why": "Take it." },
+        { "san": "Nxa6", "weight": 100, "why": "Black recaptures and steps into a fork." },
+        { "san": "Qa4+", "why": "Check, and the a6 knight hangs." },
+        { "san": "Qd7", "weight": 100, "why": "Black blocks the check." },
+        { "san": "Qxa6", "why": "A clean extra piece." }
+      ],
+      "plan": {
+        "title": "A piece up",
+        "ideas": [
+          "Develop with Nf3, castle and trade queens when you can.",
+          "Your e5 pawn still cramps Black.",
+          "If Black plays Qa4 ideas, just cover the squares and carry on."
+        ]
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@
   "name": "Caro-Kann Defence",
   "level": "beginner",
   "side": "black",
+  "hue": 0.32,
   "summary": "Answer e4 with c6 and d5. You get a solid centre and, unlike the French, your light bishop gets out before you play e6.",
   "lines": [
     {
@@ -119,6 +120,132 @@
           "Nf6, Be7 or Bb4, and castle.",
           "Keep the centre closed. Bishops need open lines.",
           "Nd7 supports e5 or c5 later."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5",
+      "moves": [
+        { "san": "f3", "name": "Fantasy Variation", "weight": 9, "why": "White props up e4 with a pawn and weakens the king." },
+        { "san": "dxe4", "why": "Take, so White has to recapture with the f-pawn." },
+        { "san": "fxe4", "weight": 100, "why": "White has a big centre and an open diagonal to the king." },
+        { "san": "e5", "why": "Strike at once. The weak diagonal from h4 to e1 makes this work." },
+        { "san": "Nf3", "weight": 70, "why": "White defends sensibly." },
+        { "san": "Bg4", "why": "Pins the knight that guards the diagonal and d4." },
+        { "san": "Bc4", "weight": 100, "why": "White aims at f7." },
+        { "san": "Nd7", "why": "Supports e5 and gets ready for Ngf6." },
+        { "san": "O-O", "weight": 60, "why": "White castles into the open f-file." },
+        { "san": "Ngf6", "why": "Covers f7's neighbours and attacks e4." }
+      ],
+      "plan": {
+        "title": "Hit the big centre",
+        "ideas": [
+          "Bd6 and castle short.",
+          "White's e4 pawn has no pawn to defend it. Attack it.",
+          "If White takes on e5, recapture with the knight."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 f3 dxe4 fxe4 e5",
+      "moves": [
+        { "san": "dxe5", "weight": 30, "trap": "The pawn on f3 has gone, so nothing stops a queen check on h4.", "why": "Greedy." },
+        { "san": "Qh4+", "why": "The punishment. There is no good way to block." },
+        { "san": "g3", "weight": 60, "why": "White blocks and loses the rook or the e4 pawn." },
+        { "san": "Qxe4+", "why": "A fork: check, and the h1 rook hangs." },
+        { "san": "Qe2", "weight": 100, "why": "White blocks and offers queens." },
+        { "san": "Qxh1", "why": "Take the rook." }
+      ],
+      "plan": {
+        "title": "A rook up",
+        "ideas": [
+          "Bring the queen home when she is attacked.",
+          "Develop with Be6, Nd7 and castle long.",
+          "Trade queens and the game is over."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 e5 Bf5",
+      "moves": [
+        { "san": "h4", "weight": 25, "trap": "The natural e6 runs into g4, and your bishop is in trouble after h5 and f3.", "why": "White threatens g4 and h5 to trap your bishop." },
+        { "san": "h5", "why": "Stop it dead. The bishop keeps its squares." },
+        { "san": "Bd3", "weight": 60, "why": "White offers a trade." },
+        { "san": "Bxd3", "why": "Trade. White's good bishop goes." },
+        { "san": "Qxd3", "weight": 100, "why": "White recaptures." },
+        { "san": "e6", "why": "Your ideal pawn chain, with the problem bishop already gone." }
+      ],
+      "plan": {
+        "title": "The perfect French",
+        "ideas": [
+          "Break with c5.",
+          "The king's knight goes to e7 or h6, then f5.",
+          "White's h4 pawn is a target in the endgame."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 e5 Bf5",
+      "moves": [
+        { "san": "Nc3", "weight": 25, "why": "White goes for the sharp line." },
+        { "san": "e6", "why": "Solid chain." },
+        { "san": "g4", "weight": 100, "why": "White chases the bishop." },
+        { "san": "Bg6", "why": "Safe on g6, because h5 can be met by Be4." },
+        { "san": "Nge2", "weight": 100, "why": "Heading for f4 to attack the bishop." },
+        { "san": "c5", "why": "A flank attack is best met in the centre." },
+        { "san": "h4", "weight": 100, "why": "White threatens h5." },
+        { "san": "h5", "why": "Fix the kingside before White rolls on." }
+      ],
+      "plan": {
+        "title": "Centre beats flank",
+        "ideas": [
+          "Nc6 and Qb6 press on d4.",
+          "White's king has no safe home. Open the position.",
+          "If Nf4, play Bh7."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6",
+      "moves": [
+        { "san": "d3", "name": "King's Indian Attack", "weight": 10, "why": "White avoids theory with a quiet setup." },
+        { "san": "d5", "why": "Take the centre you are given." },
+        { "san": "Nd2", "weight": 100, "why": "Avoids a queen trade." },
+        { "san": "e5", "why": "Claim more. White has allowed it." },
+        { "san": "Ngf3", "weight": 100, "why": "Attacks e5." },
+        { "san": "Bd6", "why": "Defends e5 and develops." },
+        { "san": "g3", "weight": 100, "why": "White fianchettoes." },
+        { "san": "Nf6", "why": "Natural development." },
+        { "san": "Bg2", "weight": 100, "why": "White is ready to castle." },
+        { "san": "O-O", "why": "You have a full centre and no problems." }
+      ],
+      "plan": {
+        "title": "A free centre",
+        "ideas": [
+          "Re8 supports e5.",
+          "Nbd7 and h6 keep everything tidy.",
+          "a5 gains queenside space if White is slow."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6",
+      "moves": [
+        { "san": "c4", "weight": 8, "why": "White aims for a quick opening of the centre." },
+        { "san": "d5", "why": "The same central strike." },
+        { "san": "exd5", "weight": 100, "why": "White trades." },
+        { "san": "cxd5", "why": "Recapture toward the centre." },
+        { "san": "cxd5", "weight": 100, "why": "White takes again." },
+        { "san": "Nf6", "why": "Don't rush to recapture with the queen. The pawn isn't running away." },
+        { "san": "Nc3", "weight": 100, "why": "White defends d5." },
+        { "san": "Nxd5", "why": "The knight takes, and White has an isolated d-pawn coming." }
+      ],
+      "plan": {
+        "title": "Play against d4",
+        "ideas": [
+          "If Nf3, reply Nc6 or e6.",
+          "White's d-pawn is isolated. Blockade it on d5.",
+          "Finish with e6, Be7 and castling."
         ]
       }
     }

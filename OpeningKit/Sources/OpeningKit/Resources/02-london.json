@@ -3,6 +3,7 @@
   "name": "London System",
   "level": "beginner",
   "side": "white",
+  "hue": 0.5,
   "summary": "One setup against almost everything: pawns on d4, e3 and c3, the dark bishop outside the chain on f4, knights on f3 and d2.",
   "lines": [
     {
@@ -93,6 +94,88 @@
           "Castle, then play c3 or c4 depending on how much space you want.",
           "The bishop retreats to h2 if attacked and keeps eyeing d6.",
           "Expand on the queenside with a4 and b4. Black plays on the kingside."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 Bf4",
+      "moves": [
+        { "san": "e6", "weight": 60, "why": "Black keeps every option open." },
+        { "san": "e3", "why": "The same pyramid." },
+        { "san": "c5", "weight": 100, "why": "Black hits d4." },
+        { "san": "c3", "why": "Hold the point. You recapture on d4 with a pawn." },
+        { "san": "Nc6", "weight": 100, "why": "More pressure." },
+        { "san": "Nd2", "why": "The knight supports e4 and leaves f3 for its partner." },
+        { "san": "d5", "weight": 100, "why": "You are back in the main line." },
+        { "san": "Ngf3", "why": "Everything is on its usual square." }
+      ],
+      "plan": {
+        "title": "The pyramid by another road",
+        "ideas": [
+          "Bd3 and castle short.",
+          "A knight on e5, then f4 and an attack.",
+          "Answer Bd6 with Bg3."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 Bf4",
+      "moves": [
+        { "san": "c5", "weight": 35, "why": "Black challenges d4 before you are set up." },
+        { "san": "e3", "why": "Stay solid. If Black takes, your bishops and rook get open lines." },
+        { "san": "cxd4", "weight": 60, "why": "Black trades." },
+        { "san": "exd4", "why": "Now you have a half-open e-file for a rook." },
+        { "san": "d5", "weight": 100, "why": "Black stakes a claim." },
+        { "san": "c3", "why": "Locks d4 in place." }
+      ],
+      "plan": {
+        "title": "The Carlsbad structure",
+        "ideas": [
+          "Bd3 controls f5 and points at h7.",
+          "Nf3, castle, Re1, then Ne5.",
+          "The half-open e-file is yours. Put a rook on it."
+        ]
+      }
+    },
+    {
+      "from": "d4",
+      "moves": [
+        { "san": "f5", "name": "Dutch Defence", "weight": 10, "why": "Black grabs e4 and loosens the king." },
+        { "san": "Bf4", "why": "The setup works here too." },
+        { "san": "Nf6", "weight": 100, "why": "Controls e4." },
+        { "san": "e3", "why": "Opens the light bishop." },
+        { "san": "e6", "weight": 60, "why": "Solid." },
+        { "san": "Nf3", "why": "Heading for e5, which Black can no longer guard with an f-pawn." },
+        { "san": "Be7", "weight": 100, "why": "Black prepares to castle." },
+        { "san": "Bd3", "why": "Lean on f5 and take aim at the kingside." }
+      ],
+      "plan": {
+        "title": "The e5 hole",
+        "ideas": [
+          "Castle, then plant a knight on e5.",
+          "c4 gains space on the queenside.",
+          "h3 keeps the f4 bishop from being traded by Nh5."
+        ]
+      }
+    },
+    {
+      "from": "d4",
+      "moves": [
+        { "san": "e6", "weight": 12, "why": "Black waits." },
+        { "san": "Bf4", "why": "Out before e3, as always." },
+        { "san": "d5", "weight": 60, "why": "Black takes the centre." },
+        { "san": "e3", "why": "Supports d4." },
+        { "san": "Bd6", "weight": 60, "why": "Black offers the bishop trade early." },
+        { "san": "Bg3", "why": "Let Black take. The open h-file is worth it." },
+        { "san": "Nf6", "weight": 100, "why": "Develops." },
+        { "san": "Nf3", "why": "Eyes e5." }
+      ],
+      "plan": {
+        "title": "Early bishop offer",
+        "ideas": [
+          "If Bxg3, hxg3 and your h1 rook is already in the game.",
+          "Bd3, Nbd2 and castle, or keep the king central if the h-file opens.",
+          "Ne5 is still the plan."
         ]
       }
     }

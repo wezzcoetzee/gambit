@@ -7,7 +7,7 @@ import SwiftUI
 @Observable
 final class Router {
     enum Route: Hashable {
-        case review
+        case review, rush
         case opening(id: String)
     }
 
@@ -18,65 +18,40 @@ struct HomeView: View {
     let openings: [Opening]
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dynamicTypeSize) private var typeSize
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
     @State private var router = Router()
-
-    /// Rows stay within this width on iPad landscape and Mac, while the list scrolls full width.
-    private static let readableWidth: CGFloat = 680
-    @State private var width: CGFloat = 0
-
-    private var levels: [Level] { Level.allCases.filter { level in openings.contains { $0.level == level } } }
-    /// The system's list row inset, which the Review card lines up with.
-    private var rowInset: CGFloat {
-        #if os(iOS)
-        sizeClass == .compact ? 16 : 20
-        #else
-        20
-        #endif
-    }
+    @AppStorage(Sound.settingKey) private var sound = true
+    @AppStorage(BoardTheme.settingKey) private var boardTheme = BoardTheme.opening
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            List {
-                // The intro explains Review, so a first launch skips the empty Review row.
-                if progress.isFresh {
-                    Text(intro)
-                        .font(.control)
-                        .foregroundStyle(Theme.dim)
-                        .listRowBackground(Color.black)
-                        .listRowSeparator(.hidden)
-                } else {
-                    reviewRow
-                }
-
-                ForEach(levels, id: \.self) { level in
-                    Section {
-                        ForEach(openings.filter { $0.level == level }) { opening in
-                            openingRow(opening, tag: opening.id == upNext?.id ? tag : nil)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    let stacked = typeSize.isAccessibilitySize
+                    let layout = stacked ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                    VStack(spacing: 12) {
+                        today
+                        layout {
+                            reviewTile
+                            rushTile
                         }
-                        .listRowBackground(Color.black)
-                    } header: {
-                        // One level would only label the obvious.
-                        if levels.count > 1 { Text(level.rawValue.capitalized) }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
+                    section("Play White", side: .white)
+                    section("Play Black", side: .black)
                 }
+                .padding(16)
+                .frame(maxWidth: 1_000)
+                .frame(maxWidth: .infinity)
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .background(.black)
-            .contentMargins(.horizontal, max(0, (width - Self.readableWidth) / 2), for: .scrollContent)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .navigationTitle("Openings")
-            #if os(iOS)
-            // A large title sits at the screen's edge, away from the width-capped list on iPad.
-            .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
-            #endif
+            .toolbar { ToolbarItem(placement: .primaryAction) { settings } }
             .navigationDestination(for: Router.Route.self) { route in
                 switch route {
                 case .review:
                     ReviewView(openings: openings)
+                case .rush:
+                    RushView(openings: openings)
                 case .opening(let id):
                     if let opening = openings.first(where: { $0.id == id }) { OpeningView(opening: opening) }
                 }
@@ -85,120 +60,158 @@ struct HomeView: View {
         .environment(router)
     }
 
-    /// The opening to point at: the first one at first launch, otherwise the next one to learn
-    /// while nothing is due. Review leads when something is.
-    private var upNext: Opening? {
-        if progress.isFresh { return openings.first }
-        return progress.count(.due, in: openings.flatMap(\.decisions)) == 0 ? progress.suggestion(in: openings) : nil
-    }
-
-    private var tag: String { progress.isFresh ? "Start here" : "Up next" }
-
-    private var intro: String {
-        let first = openings.first.map { "New here? Start with the \($0.name). " } ?? ""
-        return first + "Walk an opening's moves in Learn, then play them in Spar. The moves you miss come back here for review."
-    }
-
-    /// A card that opens Review when moves are due, otherwise a plain line saying when they will be.
-    @ViewBuilder
-    private var reviewRow: some View {
-        let due = progress.count(.due, in: openings.flatMap(\.decisions))
-        if due > 0 {
-            NavigationLink(value: Router.Route.review) {
-                HStack(spacing: 12) {
-                    Image(systemName: "arrow.counterclockwise")
-                        .font(.title3)
-                        .foregroundStyle(Theme.accent)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Review").font(.headline)
-                        // About 15 seconds a move, so the learner knows it's quick.
-                        Text((due == 1 ? "1 move due" : "\(due) moves due") + " · about \(max(1, (due * 15 + 30) / 60)) min")
-                            .font(.control)
-                            .foregroundStyle(Theme.accent)
-                    }
-                }
-                .frame(minHeight: 44, alignment: .leading)
-                .accessibilityElement(children: .combine)
+    private var settings: some View {
+        Menu {
+            Toggle("Sounds", isOn: $sound)
+            Picker("Board", selection: $boardTheme) {
+                ForEach(BoardTheme.allCases, id: \.self) { Text($0.name).tag($0) }
             }
-            // The card's edges line up with the rows and separators below it.
-            .listRowInsets(EdgeInsets(top: 10, leading: rowInset + 12, bottom: 10, trailing: rowInset + 12))
-            .listRowBackground(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Theme.surface)
-                    .padding(.horizontal, rowInset)
-                    .padding(.vertical, 2)
-            )
-            .listRowSeparator(.hidden)
-        } else {
-            HStack(spacing: 12) {
-                Image(systemName: "arrow.counterclockwise")
-                    .font(.title3)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Review").font(.headline)
-                    Text(progress.nextDue.map { "Nothing due · next \($0.fromNow)" } ?? "Nothing due yet")
-                        .font(.control)
-                }
-            }
-            .foregroundStyle(Theme.dim)
-            .frame(minHeight: 44, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .listRowBackground(Color.black)
-            .listRowSeparator(.hidden)
+        } label: {
+            Label("Settings", systemImage: "slider.horizontal.3")
         }
     }
 
-    private func openingRow(_ opening: Opening, tag: String?) -> some View {
+    // MARK: Today
+
+    private var due: Int { progress.count(.due, in: openings.flatMap(\.decisions)) }
+
+    /// What to learn next, and the streak it keeps going.
+    private var today: some View {
+        let next = progress.isFresh ? openings.first : progress.suggestion(in: openings)
+        let hue = next?.hue ?? 0.35
+        return VStack(alignment: .leading, spacing: 14) {
+            streak
+            if let next {
+                NavigationLink(value: Router.Route.opening(id: next.id)) {
+                    HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(progress.isFresh ? "Start here" : "Learn next")
+                                .font(.control.weight(.semibold))
+                                .foregroundStyle(Theme.tint(next.hue))
+                            Text(next.name).font(.title2.bold())
+                            Text(progress.isFresh ? "Walk the moves in Learn, play them in Spar, then beat the engine from there." : next.summary)
+                                .font(.panelSmall)
+                                .foregroundStyle(.white.opacity(0.8))
+                                .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        if !typeSize.isAccessibilitySize {
+                            MiniBoard(position: next.signature, perspective: next.side, hue: next.hue).frame(width: 112)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .hoverHighlight()
+                .accessibilityElement(children: .combine)
+            } else {
+                Text("You know every opening here. Keep them sharp with Review and Rush, and go for the crowns.").font(.panel)
+            }
+        }
+        .padding(16)
+        .background(Theme.card(hue), in: .rect(cornerRadius: 20))
+    }
+
+    private var streak: some View {
+        let length = progress.streak()
+        let week = (0..<7).reversed().compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: .now) }
+        return HStack(spacing: 6) {
+            Image(systemName: length > 0 ? "flame.fill" : "flame").foregroundStyle(.orange)
+            Text(length == 0 ? "Start a streak" : length == 1 ? "1 day streak" : "\(length) day streak")
+                .font(.control.weight(.semibold))
+            Spacer()
+            ForEach(week, id: \.self) { day in
+                Circle()
+                    .fill(progress.isActive(on: day) ? .orange : .white.opacity(0.18))
+                    .frame(width: 9, height: 9)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var reviewTile: some View {
+        if due > 0 {
+            NavigationLink(value: Router.Route.review) {
+                // About 15 seconds a move, so the learner knows it's quick.
+                tile("Review", detail: (due == 1 ? "1 move due" : "\(due) moves due") + " · \(max(1, (due * 15 + 30) / 60)) min", icon: "arrow.counterclockwise", color: Theme.accent)
+            }
+            .buttonStyle(.plain)
+            .hoverHighlight()
+        } else {
+            tile("Review", detail: progress.nextDue.map { "Next \($0.fromNow)" } ?? "Nothing due yet", icon: "arrow.counterclockwise", color: Theme.dim)
+        }
+    }
+
+    @ViewBuilder
+    private var rushTile: some View {
+        let missing = RushModel.needed - RushModel.pool(from: openings, progress: progress).count
+        if missing <= 0 {
+            NavigationLink(value: Router.Route.rush) {
+                tile("Rush", detail: progress.rushBest > 0 ? "Best \(progress.rushBest)" : "90 seconds, 3 lives", icon: "bolt.fill", color: Color(hue: 0.88, saturation: 0.5, brightness: 1))
+            }
+            .buttonStyle(.plain)
+            .hoverHighlight()
+        } else {
+            tile("Rush", detail: "Play \(missing) more \(missing == 1 ? "move" : "moves") to unlock", icon: "lock.fill", color: Theme.dim)
+        }
+    }
+
+    private func tile(_ title: String, detail: String, icon: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: icon).font(.title2.weight(.semibold)).foregroundStyle(color).accessibilityHidden(true)
+            Text(title).font(.headline)
+            Text(detail).font(.panelSmall).foregroundStyle(color)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(14)
+        .background(Color(white: 0.11), in: .rect(cornerRadius: 16))
+        .contentShape(.rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Openings
+
+    private func section(_ title: String, side: Side) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) {
+                ForEach(openings.filter { $0.side == side }) { card($0) }
+            }
+        }
+    }
+
+    private func card(_ opening: Opening) -> some View {
         let moves = opening.decisions
         let learned = progress.learned(in: moves)
         let due = progress.count(.due, in: moves)
-        let complete = !moves.isEmpty && learned == moves.count
-        let side = opening.side.rawValue.capitalized
-        let spoken = "\(opening.name), you play \(side), \(learned) of \(moves.count) moves learned"
-            + (due > 0 ? ", \(due) due" : "") + (tag.map { ", \($0.lowercased())" } ?? "")
+        let spoken = "\(opening.name), you play \(opening.side.rawValue.capitalized), \(learned) of \(moves.count) moves learned"
+            + (due > 0 ? ", \(due) due" : "")
 
         return NavigationLink(value: Router.Route.opening(id: opening.id)) {
-            VStack(alignment: .leading, spacing: 6) {
-                // Name and status side by side. When the text is too big to share a line, the
-                // status moves below the details so the name and its subtitle stay together.
-                let stacked = typeSize.isAccessibilitySize
-                let status = Group {
-                    // Due first: a learned opening can still have moves to review.
-                    if due > 0 {
-                        Text("\(due) due").font(.control).foregroundStyle(Theme.accent)
-                    } else if complete {
-                        LearnedBadge().font(.control)
-                    } else if let tag {
-                        Text(tag).font(.control.weight(.semibold)).foregroundStyle(Theme.accent)
-                    }
+            HStack(spacing: 14) {
+                if !typeSize.isAccessibilitySize {
+                    MiniBoard(position: opening.signature, perspective: opening.side, hue: opening.hue).frame(width: 88)
                 }
-                HStack {
-                    Text(opening.name).font(.body.weight(.medium))
-                    if !stacked {
-                        Spacer()
-                        status
-                    }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(opening.name).font(.headline)
+                    Text(due > 0 ? "\(due) due" : learned == moves.count ? "Learned" : "\(opening.level.rawValue.capitalized) · \(learned)/\(moves.count)")
+                        .font(.panelSmall)
+                        .foregroundStyle(due > 0 ? Theme.accent : learned == moves.count ? Theme.good : .white.opacity(0.75))
+                    Crowns(opening: opening)
+                    ProgressBar(moves: moves, hue: opening.hue)
                 }
-                Group {
-                    if stacked {
-                        Text("Plays \(side)")
-                        Text("\(learned)/\(moves.count) learned")
-                    } else {
-                        Text("Plays \(side) · \(learned)/\(moves.count) learned")
-                    }
-                }
-                .font(.control)
-                .foregroundStyle(Theme.dim)
-                if stacked { status }
-                ProgressBar(moves: moves)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 4)
-            .frame(minHeight: 44, alignment: .leading)
-            // Separators start at the row's edge, not at whichever text or icon comes first.
-            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-            .accessibilityElement(children: .combine)
+            .padding(12)
+            .background(Theme.card(opening.hue), in: .rect(cornerRadius: 16))
+            .contentShape(.rect(cornerRadius: 16))
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
         }
+        .buttonStyle(.plain)
+        .hoverHighlight()
     }
 }

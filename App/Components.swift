@@ -10,9 +10,41 @@ enum Theme {
     static let surface = Color(white: 0.09)
     static let good = Color(red: 0.50, green: 0.82, blue: 0.55)
     static let bad = Color(red: 0.88, green: 0.45, blue: 0.42)
-    /// Slate squares, light enough that black pieces stay above 3:1 on the dark ones.
-    static let lightSquare = Color(red: 0.80, green: 0.82, blue: 0.85)
-    static let darkSquare = Color(red: 0.50, green: 0.55, blue: 0.61)
+
+    /// An opening's colour for bars, icons and outlines on dark backgrounds.
+    static func tint(_ hue: Double) -> Color { Color(hue: hue, saturation: 0.5, brightness: 0.95) }
+
+    /// The card behind an opening: its colour, dark enough for white text.
+    static func card(_ hue: Double) -> LinearGradient {
+        LinearGradient(
+            colors: [Color(hue: hue, saturation: 0.6, brightness: 0.30), Color(hue: hue, saturation: 0.55, brightness: 0.15)],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        )
+    }
+}
+
+/// The board's squares. Dark squares stay light enough for black pieces to keep 3:1 on them.
+enum BoardTheme: String, CaseIterable {
+    /// Every opening gets its own colour, which helps tell them apart from memory.
+    case opening, slate, forest, walnut
+
+    struct Colors {
+        let light: Color
+        let dark: Color
+    }
+
+    static let settingKey = "boardTheme"
+
+    var name: String { self == .opening ? "Opening's colour" : rawValue.capitalized }
+
+    func colors(hue: Double) -> Colors {
+        switch self {
+        case .opening: Colors(light: Color(hue: hue, saturation: 0.09, brightness: 0.93), dark: Color(hue: hue, saturation: 0.34, brightness: 0.70))
+        case .slate: Colors(light: Color(red: 0.80, green: 0.82, blue: 0.85), dark: Color(red: 0.50, green: 0.55, blue: 0.61))
+        case .forest: Colors(light: Color(red: 0.93, green: 0.93, blue: 0.82), dark: Color(red: 0.46, green: 0.59, blue: 0.34))
+        case .walnut: Colors(light: Color(red: 0.94, green: 0.85, blue: 0.71), dark: Color(red: 0.71, green: 0.53, blue: 0.39))
+        }
+    }
 }
 
 extension Font {
@@ -245,10 +277,11 @@ struct PlanCard: View {
     }
 }
 
-/// An opening's progress: settled moves in grey (green once the whole opening is learned and
+/// An opening's progress: settled moves in its colour (green once the whole opening is learned and
 /// nothing is due), moves due for review as a gold segment after them.
 struct ProgressBar: View {
     let moves: [MoveNode]
+    let hue: Double
     @Environment(ProgressStore.self) private var progress
 
     var body: some View {
@@ -258,11 +291,11 @@ struct ProgressBar: View {
         GeometryReader { geometry in
             let unit = geometry.size.width / CGFloat(max(moves.count, 1))
             HStack(spacing: 0) {
-                Rectangle().fill(complete ? Theme.good : Color(white: 0.75)).frame(width: unit * CGFloat(settled))
+                Rectangle().fill(complete ? Theme.good : Theme.tint(hue)).frame(width: unit * CGFloat(settled))
                 Rectangle().fill(Theme.accent).frame(width: unit * CGFloat(due))
                 Spacer(minLength: 0)
             }
-            .background(Theme.line)
+            .background(.white.opacity(0.14))
             .clipShape(Capsule())
         }
         .frame(height: 4)
@@ -450,6 +483,8 @@ struct ActionRow<Content: View>: View {
 extension EnvironmentValues {
     /// Set inside an ActionRow, so its buttons all grow to the tallest one.
     @Entry var fillsRowHeight = false
+    /// The colour of the opening on screen, which its board takes on.
+    @Entry var openingHue = 0.6
 }
 
 struct BoxButtonStyle: ButtonStyle {
@@ -501,5 +536,63 @@ private struct HoverHighlight: ViewModifier {
         #else
         content.brightness(enabled && hovering ? 0.06 : 0).onHover { hovering = $0 }
         #endif
+    }
+}
+
+/// Sparks that fly out once and are gone, for a clean run or a win.
+struct Burst: View {
+    let hue: Double
+    @State private var flown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if !reduceMotion {
+                ForEach(0..<22, id: \.self) { index in
+                    let angle = Double(index) / 22 * 2 * .pi
+                    let reach = 90 + Double(index * 37 % 60)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color(hue: (hue + Double(index % 4) * 0.12).truncatingRemainder(dividingBy: 1), saturation: 0.6, brightness: 1))
+                        .frame(width: 7, height: 12)
+                        .rotationEffect(.degrees(flown ? Double(index * 71) : 0))
+                        .offset(x: flown ? cos(angle) * reach * 1.6 : 0, y: flown ? sin(angle) * reach + 40 : 0)
+                        .opacity(flown ? 0 : 1)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { withAnimation(.easeOut(duration: 1.1)) { flown = true } }
+    }
+}
+
+/// The engine strengths beaten from an opening, as crowns.
+struct Crowns: View {
+    let opening: Opening
+    @Environment(ProgressStore.self) private var progress
+
+    var body: some View {
+        let beaten = Engine.Strength.allCases.filter { progress.hasBeaten($0, with: opening) }
+        HStack(spacing: 3) {
+            ForEach(Engine.Strength.allCases, id: \.self) { strength in
+                Image(systemName: beaten.contains(strength) ? "crown.fill" : "crown")
+                    .foregroundStyle(beaten.contains(strength) ? Theme.accent : .white.opacity(0.35))
+            }
+        }
+        .font(.caption)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(beaten.isEmpty ? "No engine beaten yet" : "Beaten: " + beaten.map(\.name).joined(separator: ", "))
+    }
+}
+
+extension Engine.Strength {
+    var name: String { rawValue.capitalized }
+
+    var blurb: String {
+        switch self {
+        case .casual: "Makes human mistakes. The coach warns you before a blunder."
+        case .club: "Sees simple tactics. The coach still has your back."
+        case .strong: "Thinks as hard as it can. No warnings."
+        }
     }
 }

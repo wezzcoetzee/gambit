@@ -1,0 +1,196 @@
+{
+  "id": "kings-indian",
+  "name": "King's Indian Defence",
+  "level": "intermediate",
+  "side": "black",
+  "hue": 0.7,
+  "summary": "A fighting answer to d4. Let White build a centre, castle, then storm the kingside with e5, f5 and g5.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "d4", "weight": 100, "why": "White opens with the queen's pawn." },
+        { "san": "Nf6", "why": "Stops e4 and stays flexible." },
+        { "san": "c4", "weight": 70, "why": "White gains space." },
+        { "san": "g6", "why": "The bishop will live on g7." },
+        { "san": "Nc3", "weight": 70, "why": "Supports e4." },
+        { "san": "Bg7", "why": "The King's Indian bishop." },
+        { "san": "e4", "weight": 100, "why": "White takes the whole centre." },
+        { "san": "d6", "name": "King's Indian Defence", "why": "Stops e5 and prepares your own." },
+        { "san": "Nf3", "weight": 60, "why": "The main line." },
+        { "san": "O-O", "why": "King safe, now the fight starts." },
+        { "san": "Be2", "weight": 100, "why": "White prepares to castle." },
+        { "san": "e5", "why": "Strike. White has to decide what to do in the centre." },
+        { "san": "O-O", "name": "Classical Variation", "weight": 60, "why": "White castles." },
+        { "san": "Nc6", "why": "More pressure on d4." },
+        { "san": "d5", "weight": 80, "why": "White closes the centre and hits the knight." },
+        { "san": "Ne7", "why": "Toward the kingside, where you will attack." },
+        { "san": "Ne1", "weight": 60, "why": "White plans Nd3 and c5." },
+        { "san": "Nd7", "why": "Clears the way for the f-pawn." },
+        { "san": "Be3", "weight": 60, "why": "White supports c5." },
+        { "san": "f5", "why": "The attack begins." },
+        { "san": "f3", "weight": 100, "why": "White braces e4." },
+        { "san": "f4", "why": "Gain time on the bishop and lock the kingside in your favour." },
+        { "san": "Bf2", "weight": 100, "why": "The bishop steps back." },
+        { "san": "g5", "why": "Roll forward. White attacks on the queenside, but your target is the king." }
+      ],
+      "plan": {
+        "title": "The kingside storm",
+        "ideas": [
+          "Rf6 to g6 or h6, Ng6 and h5.",
+          "g4 is the breakthrough.",
+          "White will break in on the c-file. You don't need to stop it, you need to be faster."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5",
+      "moves": [
+        { "san": "dxe5", "weight": 25, "why": "White trades, hoping for a quiet game." },
+        { "san": "dxe5", "why": "Recapture." },
+        { "san": "Qxd8", "weight": 100, "why": "Queens come off." },
+        { "san": "Rxd8", "why": "Your rook takes the open file." },
+        { "san": "Nxe5", "weight": 40, "trap": "The e4 pawn is loose, and your g7 bishop is looking right through e5.", "why": "White grabs a pawn." },
+        { "san": "Nxe4", "why": "Win it back. The bishop's diagonal is open now." },
+        { "san": "Nxe4", "weight": 100, "why": "White takes." },
+        { "san": "Bxe5", "why": "Level material, and your bishop dominates the long diagonal." }
+      ],
+      "plan": {
+        "title": "The better endgame",
+        "ideas": [
+          "Nc6 and Nd4 use the hole on d4.",
+          "Your bishop on e5 is the best piece on the board.",
+          "Pressure b2."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8",
+      "moves": [
+        { "san": "Bg5", "weight": 60, "why": "The better try. White pins the knight." },
+        { "san": "Re8", "why": "Step out of the pin and protect e5 for real." },
+        { "san": "O-O", "weight": 100, "why": "White castles." },
+        { "san": "Na6", "why": "Covers c7 against Nb5 and heads for c5." }
+      ],
+      "plan": {
+        "title": "The d4 square",
+        "ideas": [
+          "c6 keeps White out of d5.",
+          "Bring the knight to c5, then e6, then d4.",
+          "White's c4 pawn leaves d4 weak for good."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5",
+      "moves": [
+        { "san": "d5", "name": "Petrosian System", "weight": 20, "why": "White closes the centre early." },
+        { "san": "a5", "why": "Keep c5 for your knight by stopping b4." },
+        { "san": "Bg5", "weight": 100, "why": "White pins the f6 knight." },
+        { "san": "h6", "why": "Ask at once." },
+        { "san": "Bh4", "weight": 100, "why": "White keeps the pin." },
+        { "san": "Na6", "why": "Heading for c5." }
+      ],
+      "plan": {
+        "title": "Hold c5, prepare f5",
+        "ideas": [
+          "Qe8 breaks the pin, then Nh7 and f5.",
+          "A knight on c5 hits e4.",
+          "g5 is possible when White's bishop has nowhere to go."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+      "moves": [
+        { "san": "f3", "name": "Sämisch Variation", "weight": 20, "why": "White builds a fortress round e4." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Be3", "weight": 100, "why": "White lines up on h6." },
+        { "san": "e5", "why": "The same break." },
+        { "san": "d5", "weight": 80, "why": "White closes the centre." },
+        { "san": "Nh5", "why": "Clear the way for f5 and look at f4." },
+        { "san": "Qd2", "weight": 100, "why": "White prepares to castle long." },
+        { "san": "f5", "why": "Attack the front of the chain." }
+      ],
+      "plan": {
+        "title": "Both sides attack",
+        "ideas": [
+          "Nd7 and Ndf6 bring more pieces.",
+          "If White castles long, open the queenside with c6 as well.",
+          "Nf4 is annoying for White when the bishop can't take."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6",
+      "moves": [
+        { "san": "f4", "name": "Four Pawns Attack", "weight": 12, "why": "White grabs everything." },
+        { "san": "O-O", "why": "Stay calm." },
+        { "san": "Nf3", "weight": 100, "why": "White supports the centre." },
+        { "san": "c5", "why": "Hit it from the side this time. The big centre is hard to hold." },
+        { "san": "d5", "weight": 100, "why": "White pushes on." },
+        { "san": "e6", "why": "Attack it again." },
+        { "san": "Be2", "weight": 100, "why": "White develops." },
+        { "san": "exd5", "why": "Open the e-file." },
+        { "san": "cxd5", "weight": 100, "why": "White recaptures." },
+        { "san": "Bg4", "why": "Pin the knight that holds e5 back." }
+      ],
+      "plan": {
+        "title": "Undermine the centre",
+        "ideas": [
+          "Re8 presses on e4.",
+          "Nbd7 stops e5.",
+          "b5 is a strong extra break, helped by the g7 bishop."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6 c4 g6",
+      "moves": [
+        { "san": "Nf3", "weight": 25, "why": "White develops quietly." },
+        { "san": "Bg7", "why": "Your usual bishop." },
+        { "san": "g3", "name": "Fianchetto Variation", "weight": 100, "why": "White mirrors your bishop." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Bg2", "weight": 100, "why": "The bishops face each other." },
+        { "san": "d6", "why": "Prepare e5." },
+        { "san": "O-O", "weight": 100, "why": "White castles." },
+        { "san": "Nbd7", "why": "Supports e5 while the g2 bishop covers c6's diagonal." },
+        { "san": "Nc3", "weight": 100, "why": "White eyes e4 and d5." },
+        { "san": "e5", "why": "You got it in." }
+      ],
+      "plan": {
+        "title": "A quieter King's Indian",
+        "ideas": [
+          "c6 blunts the g2 bishop.",
+          "Re8 presses on e4.",
+          "exd4 and Nc5 make your pieces active."
+        ]
+      }
+    },
+    {
+      "from": "d4 Nf6",
+      "moves": [
+        { "san": "Bf4", "name": "London System", "weight": 30, "why": "White plays the same setup against everything." },
+        { "san": "g6", "why": "So do you." },
+        { "san": "e3", "weight": 100, "why": "The usual pyramid." },
+        { "san": "Bg7", "why": "The bishop takes the diagonal." },
+        { "san": "Nf3", "weight": 100, "why": "White develops." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Be2", "weight": 60, "why": "White prepares to castle." },
+        { "san": "d6", "why": "Takes e5 away from White's pieces." },
+        { "san": "h3", "weight": 100, "why": "A home on h2 for the bishop." },
+        { "san": "c5", "why": "Challenge d4." },
+        { "san": "c3", "weight": 100, "why": "White holds." },
+        { "san": "Qb6", "why": "Hits b2, which the bishop left behind." }
+      ],
+      "plan": {
+        "title": "Annoy the London",
+        "ideas": [
+          "Nc6 and Re8 prepare e5.",
+          "Be6 or Bf5 finishes development.",
+          "Take on d4 when it opens the c-file for you."
+        ]
+      }
+    }
+  ]
+}

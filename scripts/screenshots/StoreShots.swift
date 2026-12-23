@@ -59,13 +59,50 @@ final class StoreShots: XCTestCase {
         shot("05-review")
     }
 
+    func test6Coach() {
+        launch(.mixed)
+        open("Italian")
+        play("e2e4 e7e5 g1f3 b8c6 f1c4 g8f6")
+        button("Spar")
+        wait(1.2)
+        play("f3e5")
+        wait(3)
+        shot("06-coach")
+    }
+
+    func test7PlayOn() {
+        launch(.mixed)
+        open("Italian")
+        play("e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 c2c3 d7d6 e1g1")
+        button("Play on")
+        shot("07-play-on")
+        button("Casual")
+        wait(3)
+        play("f3e5")
+        wait(4)
+        shot("08-game")
+    }
+
+    func test8Rush() {
+        launch(.mixed)
+        button("Rush")
+        wait(1)
+        shot("09-rush")
+        button("End run")
+        shot("10-rush-results")
+    }
+
     // MARK: Helpers
 
     func launch(_ seed: Seed) {
         app.terminate()
         app = XCUIApplication()
         // Seeded progress, and every opening starts at the start position in Learn.
-        app.launchArguments = ["-cards", plist(cards(seed)), "-learnLine", "{}"]
+        app.launchArguments = [
+            "-cards", plist(cards(seed)), "-learnLine", "{}", "-rushBest", "14",
+            "-wins", "{italian=(casual,club);qgd=(casual,club,strong);london=(casual);}",
+            "-activeDays", "(" + recentDays(5).joined(separator: ",") + ")",
+        ]
         app.launch()
         wait(1)
     }
@@ -154,6 +191,14 @@ final class StoreShots: XCTestCase {
             }
         }
         return cards
+    }
+
+    /// The last `count` days, today included, as the app stores them.
+    func recentDays(_ count: Int) -> [String] {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd"
+        return (0..<count).map { "\"" + format.string(from: Date(timeIntervalSinceNow: -86_400 * Double($0))) + "\"" }
     }
 
     /// An old-style plist data literal, which UserDefaults reads from the launch arguments.

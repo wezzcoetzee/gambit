@@ -51,6 +51,9 @@ final class DrillModel {
     private(set) var offLine: Move?
     /// The learner's last wrong move, until they try again or move on.
     private(set) var wrongTry: Move?
+    /// What is wrong with it, once the engine has looked.
+    private(set) var critique: Critique?
+    private var critic: Task<Void, Never>?
     /// Goes up on every change the learner should hear about, so the same message twice in a row
     /// is still announced.
     private(set) var updates = 0
@@ -99,8 +102,7 @@ final class DrillModel {
 
     func attempt(_ move: Move) {
         guard phase == .yourMove else { return }
-        wrongTry = nil
-        offLine = nil
+        clearTry()
         if let node = expected.first(where: { $0.move == move }) {
             let clean = misses == 0 && revealed == nil
             let counts = graded?.contains(node.id) ?? true
@@ -125,8 +127,21 @@ final class DrillModel {
             if misses >= 2 { reveal() }
             // After reveal, so the ✕ stays beside the answer and the status can name the move.
             wrongTry = move
+            critic = Task { [weak self, position, book = options.map(\.move)] in
+                let critique = await Coach.critique(of: move, insteadOf: book, in: position)
+                guard !Task.isCancelled, let self, let critique else { return }
+                self.critique = critique
+                updates += 1
+            }
         }
         updates += 1
+    }
+
+    private func clearTry() {
+        critic?.cancel()
+        critique = nil
+        wrongTry = nil
+        offLine = nil
     }
 
     func reveal() {
@@ -135,10 +150,9 @@ final class DrillModel {
             return
         }
         guard phase == .yourMove, revealed == nil else { return }
-        offLine = nil
-        revealed = scripted ?? options.first
         // The answer replaces the wrong try on the board.
-        wrongTry = nil
+        clearTry()
+        revealed = scripted ?? options.first
         updates += 1
     }
 
@@ -146,8 +160,7 @@ final class DrillModel {
         path.append(node)
         misses = 0
         revealed = nil
-        offLine = nil
-        wrongTry = nil
+        clearTry()
         advance()
         updates += 1
     }

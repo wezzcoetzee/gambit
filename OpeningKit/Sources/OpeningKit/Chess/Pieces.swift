@@ -6,11 +6,47 @@ public enum Side: String, Codable, Sendable {
 
 public enum PieceKind: Character, Sendable {
     case pawn = "p", knight = "n", bishop = "b", rook = "r", queen = "q", king = "k"
+
+    var code: UInt8 {
+        switch self {
+        case .pawn: 1
+        case .knight: 2
+        case .bishop: 3
+        case .rook: 4
+        case .queen: 5
+        case .king: 6
+        }
+    }
+
+    init?(code: UInt8) {
+        switch code {
+        case 1: self = .pawn
+        case 2: self = .knight
+        case 3: self = .bishop
+        case 4: self = .rook
+        case 5: self = .queen
+        case 6: self = .king
+        default: return nil
+        }
+    }
 }
 
 public struct Piece: Hashable, Sendable {
     public let side: Side
     public let kind: PieceKind
+
+    public init(side: Side, kind: PieceKind) {
+        self.side = side
+        self.kind = kind
+    }
+
+    /// The piece in one byte: 1 to 6 for the kind, plus 8 for Black. Zero is an empty square.
+    var code: UInt8 { kind.code | (side == .black ? 8 : 0) }
+
+    init?(code: UInt8) {
+        guard let kind = PieceKind(code: code & 7) else { return nil }
+        self.init(side: code & 8 == 0 ? .white : .black, kind: kind)
+    }
 }
 
 public struct Square: Hashable, Sendable {
@@ -37,11 +73,12 @@ public struct Square: Hashable, Sendable {
 
     public var name: String { "\(fileLetter)\(rank + 1)" }
 
-    static let all = (0..<64).compactMap { Square(file: $0 % 8, rank: $0 / 8) }
+    public static let all = (0..<64).compactMap { Square(file: $0 % 8, rank: $0 / 8) }
     private static let fileLetters = Array("abcdefgh")
 
     var fileLetter: Character { Self.fileLetters[file] }
-    var index: Int { rank * 8 + file }
+    /// 0 is a1, 7 is h1, 63 is h8.
+    public var index: Int { rank * 8 + file }
 
     func offset(_ files: Int, _ ranks: Int) -> Square? {
         Square(file: file + files, rank: rank + ranks)

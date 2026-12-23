@@ -3,6 +3,7 @@
   "name": "Italian Game",
   "level": "beginner",
   "side": "white",
+  "hue": 0.06,
   "summary": "Open with the king's pawn, develop the knight and bishop toward f7, castle early and build a slow centre with c3 and d3.",
   "lines": [
     {
@@ -118,16 +119,20 @@
         { "san": "Nd4", "name": "Blackburne Shilling Trap", "weight": 7, "trap": "Do not take e5. After Nxe5 Black plays Qg5, hitting the knight and g2 at once.", "why": "Black moves the same piece twice to bait you into grabbing e5." },
         { "san": "Nxd4", "why": "The calm answer. Just trade off the knight." },
         { "san": "exd4", "weight": 100, "why": "Black has a pawn on d4 and nothing developed." },
-        { "san": "c3", "why": "Attack the advanced pawn and open the centre while you are ahead in development." },
-        { "san": "dxc3", "weight": 100, "why": "Black takes, helping you develop." },
-        { "san": "Nxc3", "why": "Two pieces out against none." }
+        { "san": "O-O", "why": "Castle first. The d4 pawn is weak and won't run away." },
+        { "san": "Bc5", "weight": 100, "trap": "The bishop on c5 has no defender, and one check will find it.", "why": "Black develops and covers d4. It is the natural move, and it loses a pawn and the right to castle." },
+        { "san": "Bxf7+", "why": "Draw the king out." },
+        { "san": "Kxf7", "weight": 100, "why": "Black takes." },
+        { "san": "Qh5+", "why": "Check, and the queen looks along the fifth rank at c5." },
+        { "san": "g6", "weight": 100, "why": "Black blocks." },
+        { "san": "Qxc5", "why": "You have the bishop back with a pawn on top, and Black's king can't castle." }
       ],
       "plan": {
-        "title": "Big lead in development",
+        "title": "The trapper trapped",
         "ideas": [
-          "Castle, then play d4 for a full centre.",
-          "Qb3 adds a second attacker on f7.",
-          "Open lines quickly before Black catches up."
+          "Play d3 and bring your bishop to g5 or h6.",
+          "f4 opens the f-file against the king.",
+          "Black's king never gets comfortable. Keep the queens on."
         ]
       }
     },
@@ -149,6 +154,164 @@
           "Castle, then play c4 to undermine d5.",
           "Re1 and Nc3 add pressure on the knight.",
           "The position is symmetrical, so development speed decides it."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3",
+      "moves": [
+        { "san": "d6", "name": "Philidor Defence", "weight": 14, "why": "Black defends e5 with a pawn and shuts in the dark bishop." },
+        { "san": "d4", "why": "Hit e5 at once. Black's setup is solid but cramped." },
+        { "san": "exd4", "weight": 60, "why": "Black gives up the centre to free the pieces." },
+        { "san": "Nxd4", "why": "A knight in the middle with nothing able to chase it." },
+        { "san": "Nf6", "weight": 100, "why": "Develops and attacks e4." },
+        { "san": "Nc3", "why": "Defends e4 and develops." },
+        { "san": "Be7", "weight": 100, "why": "Black gets ready to castle." },
+        { "san": "Bf4", "why": "Free development. The bishop also discourages d5." },
+        { "san": "O-O", "weight": 100, "why": "Black castles short." },
+        { "san": "Qd2", "why": "Clears the back rank so you can castle long." }
+      ],
+      "plan": {
+        "title": "Opposite-side castling",
+        "ideas": [
+          "Castle long, then push f3, g4 and h4 at Black's king.",
+          "Your knight on d4 is stronger than anything Black has.",
+          "If Black plays d5, trade and use the open d-file."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 d6 d4",
+      "moves": [
+        { "san": "Bg4", "weight": 40, "trap": "The pin does not hold. Once you take e5, Black has to give up the bishop to win the pawn back.", "why": "Black pins the knight to protect e5. It looks clever and loses a pawn or more." },
+        { "san": "dxe5", "why": "Take the pawn and call the bluff." },
+        { "san": "Bxf3", "weight": 100, "why": "Black must trade, or dxe5 loses to Qxd8+ and Nxe5." },
+        { "san": "Qxf3", "why": "The queen recaptures with a view of f7." },
+        { "san": "dxe5", "weight": 100, "why": "Black wins the pawn back." },
+        { "san": "Bc4", "why": "Threatens Qxf7 mate." },
+        { "san": "Nf6", "weight": 100, "why": "Blocks the queen's path to f7." },
+        { "san": "Qb3", "why": "A double attack on f7 and b7. Black cannot hold both. Paul Morphy won his famous Opera Game from here." }
+      ],
+      "plan": {
+        "title": "The Opera Game",
+        "ideas": [
+          "If Black plays Qe7, Nc3 and Bg5 build an overwhelming attack.",
+          "Develop every piece before grabbing pawns, as Morphy did.",
+          "Castle long to bring a rook to the open d-file with tempo."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3",
+      "moves": [
+        { "san": "f6", "name": "Damiano Defence", "weight": 5, "trap": "f6 opens the diagonal to the king and takes the best square from the knight.", "why": "Black defends e5 with the worst possible pawn." },
+        { "san": "Nxe5", "why": "Take it anyway. The knight is bait." },
+        { "san": "fxe5", "weight": 100, "why": "Black takes the knight and walks into it." },
+        { "san": "Qh5+", "why": "Check, and the e5 pawn hangs too." },
+        { "san": "Ke7", "weight": 50, "why": "Blocking with g6 loses the rook to Qxe5+." },
+        { "san": "Qxe5+", "why": "Another check with a pawn in hand." },
+        { "san": "Kf7", "weight": 100, "why": "The only square." },
+        { "san": "Bc4+", "why": "Bring in the bishop. The king has nowhere quiet to go." }
+      ],
+      "plan": {
+        "title": "Hunt the king",
+        "ideas": [
+          "If Black blocks with d5, take it with Bxd5+.",
+          "Add d4 and h4 so more pieces join in.",
+          "Keep giving checks that develop a piece."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+",
+      "moves": [
+        { "san": "g6", "weight": 50, "why": "Black blocks and loses a rook." },
+        { "san": "Qxe5+", "why": "A fork: the king is in check and the h8 rook is loose behind it." },
+        { "san": "Qe7", "weight": 100, "why": "Black blocks and offers queens." },
+        { "san": "Qxh8", "why": "Take the rook. After Qxe4+ you simply block and stay far ahead." }
+      ],
+      "plan": {
+        "title": "A rook up",
+        "ideas": [
+          "Meet Qxe4+ with Be2 or Kd1.",
+          "Get castled or tuck the king away before anything else.",
+          "Trade queens. The extra rook wins by itself."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4",
+      "moves": [
+        { "san": "h6", "weight": 10, "why": "Black stops Ng5 before you think of it. It costs a whole move." },
+        { "san": "d4", "why": "Punish the lost move by opening the centre." },
+        { "san": "exd4", "weight": 100, "why": "Black takes." },
+        { "san": "Nxd4", "why": "A strong knight in the middle." },
+        { "san": "Nxd4", "weight": 100, "why": "Black trades the only developed piece." },
+        { "san": "Qxd4", "why": "No knight is left to chase your queen away." }
+      ],
+      "plan": {
+        "title": "Two moves ahead",
+        "ideas": [
+          "Play Nc3, Be3 and castle long.",
+          "Your queen on d4 eyes g7, so Black struggles to develop the dark bishop.",
+          "f4 and e5 come next if Black is slow."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4",
+      "moves": [
+        { "san": "d6", "weight": 14, "why": "A quiet setup. Black supports e5 first." },
+        { "san": "c3", "why": "The usual plan: prepare d4 and give the bishop a retreat." },
+        { "san": "Nf6", "weight": 100, "why": "Attacks e4." },
+        { "san": "d3", "why": "Defend and keep the shape you know." },
+        { "san": "Be7", "weight": 100, "why": "A modest square for the bishop." },
+        { "san": "O-O", "why": "King safe. You have the Italian setup with a little more space." }
+      ],
+      "plan": {
+        "title": "The same setup again",
+        "ideas": [
+          "Re1, then the queen's knight goes d2, f1, g3.",
+          "Bb3 avoids Na5 ideas.",
+          "Break with d4 when the pieces are ready."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3",
+      "moves": [
+        { "san": "a6", "weight": 35, "why": "The modern move. Black makes a home on a7 for the bishop." },
+        { "san": "O-O", "why": "Castle. Nothing about your plan changes." },
+        { "san": "d6", "weight": 100, "why": "Supports e5." },
+        { "san": "Re1", "why": "Backs up e4 and frees f1 for the knight." },
+        { "san": "Ba7", "weight": 100, "why": "The bishop steps back before you can attack it." },
+        { "san": "h3", "why": "Stops Bg4 and Ng4 in one move." }
+      ],
+      "plan": {
+        "title": "The modern Italian",
+        "ideas": [
+          "The queen's knight still goes d2, f1, g3.",
+          "Bb3 keeps your bishop out of reach.",
+          "d4 is the break to aim for."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+      "moves": [
+        { "san": "Bc5", "name": "Traxler Counterattack", "weight": 15, "trap": "Nxf7 allows Bxf2+ with a huge attack. Take with the bishop.", "why": "Black ignores f7 and aims at f2. Wild, and scary if you don't know it." },
+        { "san": "Bxf7+", "why": "Win the pawn with check. The bishop is easier to bring home than the knight." },
+        { "san": "Ke7", "weight": 100, "why": "The king steps out." },
+        { "san": "Bb3", "why": "Straight back to safety. You are a pawn up and Black can't castle." },
+        { "san": "Rf8", "weight": 100, "why": "Black uses the open f-file." },
+        { "san": "O-O", "why": "Castle before anything else. Your king is safe and Black's is not." }
+      ],
+      "plan": {
+        "title": "A pawn up against a stuck king",
+        "ideas": [
+          "Play d3 and Nc3, then Nd5+ if it is allowed.",
+          "Return the knight to f3 when it is attacked.",
+          "Swap pieces. Black's attack needs them."
         ]
       }
     }

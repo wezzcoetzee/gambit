@@ -1,6 +1,8 @@
 /// A chess position with full move legality: castling, en passant, promotion and checks.
 public struct Position: Hashable, Sendable {
-    private var board: [Piece?]
+    /// One piece code per square, zero when empty. A vector rather than an array, so the engine can
+    /// copy positions by the hundred thousand without allocating.
+    private var board: SIMD64<UInt8>
     public private(set) var sideToMove: Side
     private var castling: Castling
     private var enPassant: Square?
@@ -13,7 +15,7 @@ public struct Position: Hashable, Sendable {
         let rows = fields.first?.split(separator: "/") ?? []
         guard fields.count >= 2, rows.count == 8 else { return nil }
 
-        var board = [Piece?](repeating: nil, count: 64)
+        var board = SIMD64<UInt8>()
         for (row, contents) in rows.enumerated() {
             var file = 0
             for character in contents {
@@ -24,7 +26,7 @@ public struct Position: Hashable, Sendable {
                 guard let kind = PieceKind(rawValue: Character(character.lowercased())),
                       let square = Square(file: file, rank: 7 - row)
                 else { return nil }
-                board[square.index] = Piece(side: character.isUppercase ? .white : .black, kind: kind)
+                board[square.index] = Piece(side: character.isUppercase ? .white : .black, kind: kind).code
                 file += 1
             }
             guard file == 8 else { return nil }
@@ -36,7 +38,7 @@ public struct Position: Hashable, Sendable {
         enPassant = fields.count > 3 ? Square(String(fields[3])) : nil
     }
 
-    public subscript(square: Square) -> Piece? { board[square.index] }
+    public subscript(square: Square) -> Piece? { Piece(code: board[square.index]) }
 
     public var isInCheck: Bool { isKingAttacked(sideToMove) }
 
@@ -44,31 +46,51 @@ public struct Position: Hashable, Sendable {
         pseudoLegalMoves().filter { !applying($0).isKingAttacked(sideToMove) }
     }
 
+    /// Legal moves that take a piece or promote to a queen.
+    func captures() -> [Move] {
+        pseudoLegalMoves().filter { move in
+            (self[move.to] != nil || move.promotion == .queen) && !applying(move).isKingAttacked(sideToMove)
+        }
+    }
+
     /// The position after `move`. The move must come from `legalMoves()`.
     public func applying(_ move: Move) -> Position {
         guard let piece = self[move.from] else { return self }
         var next = self
-        next.board[move.from.index] = nil
+        next.board[move.from.index] = 0
 
         if piece.kind == .pawn, move.to == enPassant, let captured = Square(file: move.to.file, rank: move.from.rank) {
-            next.board[captured.index] = nil
+            next.board[captured.index] = 0
         }
         if piece.kind == .king, abs(move.to.file - move.from.file) == 2 {
             let kingside = move.to.file > move.from.file
             if let rookFrom = Square(file: kingside ? 7 : 0, rank: move.from.rank),
                let rookTo = Square(file: kingside ? 5 : 3, rank: move.from.rank) {
                 next.board[rookTo.index] = next.board[rookFrom.index]
-                next.board[rookFrom.index] = nil
+                next.board[rookFrom.index] = 0
             }
         }
 
-        next.board[move.to.index] = Piece(side: piece.side, kind: move.promotion ?? piece.kind)
+        next.board[move.to.index] = Piece(side: piece.side, kind: move.promotion ?? piece.kind).code
         next.castling.subtract(Castling.lost(at: move.from).union(.lost(at: move.to)))
-        next.enPassant = piece.kind == .pawn && abs(move.to.rank - move.from.rank) == 2
+        // Only kept when a pawn stands ready to capture, so positions that play the same are equal.
+        let pawnToCapture = Piece(side: piece.side.opponent, kind: .pawn)
+        let capturable = piece.kind == .pawn && abs(move.to.rank - move.from.rank) == 2
+            && [-1, 1].contains { move.to.offset($0, 0).map { next[$0] == pawnToCapture } ?? false }
+        next.enPassant = capturable
             ? Square(file: move.from.file, rank: (move.from.rank + move.to.rank) / 2)
             : nil
         next.sideToMove = sideToMove.opponent
         return next
+    }
+
+    /// How the game has ended, or nil while it goes on. Repetition needs the game's history, so it is
+    /// not covered here.
+    public var outcome: Outcome? {
+        if legalMoves().isEmpty { return isInCheck ? .checkmate(winner: sideToMove.opponent) : .stalemate }
+        let others = Square.all.compactMap { self[$0]?.kind }.filter { $0 != .king }
+        let bare = others.isEmpty || others == [.knight] || others == [.bishop]
+        return bare ? .insufficientMaterial : nil
     }
 
     // MARK: Attacks
@@ -79,14 +101,15 @@ public struct Position: Hashable, Sendable {
     private static let kingSteps = straightSteps + diagonalSteps
 
     private func isKingAttacked(_ side: Side) -> Bool {
-        guard let king = Square.all.first(where: { self[$0] == Piece(side: side, kind: .king) }) else { return false }
+        let code = Piece(side: side, kind: .king).code
+        guard let king = Square.all.first(where: { board[$0.index] == code }) else { return false }
         return isAttacked(king, by: side.opponent)
     }
 
     private func isAttacked(_ square: Square, by attacker: Side) -> Bool {
-        func holds(_ target: Square?, _ kinds: PieceKind...) -> Bool {
+        func holds(_ target: Square?, _ kind: PieceKind, _ other: PieceKind? = nil) -> Bool {
             guard let target, let piece = self[target], piece.side == attacker else { return false }
-            return kinds.contains(piece.kind)
+            return piece.kind == kind || piece.kind == other
         }
         let pawnRank = attacker == .white ? -1 : 1
         if holds(square.offset(-1, pawnRank), .pawn) || holds(square.offset(1, pawnRank), .pawn) { return true }
@@ -98,7 +121,7 @@ public struct Position: Hashable, Sendable {
 
     private func firstPiece(from square: Square, step: (Int, Int)) -> Square? {
         var current = square.offset(step.0, step.1)
-        while let candidate = current, self[candidate] == nil {
+        while let candidate = current, board[candidate.index] == 0 {
             current = candidate.offset(step.0, step.1)
         }
         return current
@@ -184,6 +207,11 @@ public struct Position: Hashable, Sendable {
     }
 }
 
+public enum Outcome: Hashable, Sendable {
+    case checkmate(winner: Side)
+    case stalemate, insufficientMaterial
+}
+
 private struct Castling: OptionSet, Hashable, Sendable {
     let rawValue: Int
 
@@ -204,13 +232,13 @@ private struct Castling: OptionSet, Hashable, Sendable {
 
     /// Rights that end when a piece leaves or is captured on `square`.
     static func lost(at square: Square) -> Castling {
-        switch square.name {
-        case "e1": [.whiteKingside, .whiteQueenside]
-        case "h1": .whiteKingside
-        case "a1": .whiteQueenside
-        case "e8": [.blackKingside, .blackQueenside]
-        case "h8": .blackKingside
-        case "a8": .blackQueenside
+        switch square.index {
+        case 4: [.whiteKingside, .whiteQueenside]
+        case 7: .whiteKingside
+        case 0: .whiteQueenside
+        case 60: [.blackKingside, .blackQueenside]
+        case 63: .blackKingside
+        case 56: .blackQueenside
         default: []
         }
     }

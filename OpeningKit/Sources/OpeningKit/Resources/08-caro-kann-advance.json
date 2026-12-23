@@ -1,0 +1,121 @@
+{
+  "id": "caro-advance",
+  "name": "Caro-Kann Advance",
+  "level": "intermediate",
+  "side": "white",
+  "hue": 0.63,
+  "summary": "Your answer to 1...c6. Push e5 and make the bishop on f5 work for its living, either quietly or by hunting it.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "e4", "why": "Your usual first move." },
+        { "san": "c6", "name": "Caro-Kann Defence", "weight": 100, "why": "Black prepares d5 with a pawn ready to recapture." },
+        { "san": "d4", "why": "Take the centre." },
+        { "san": "d5", "weight": 100, "why": "Black challenges e4." },
+        { "san": "e5", "name": "Advance Variation", "why": "Gain space and take f6 from the knight." },
+        { "san": "Bf5", "weight": 75, "why": "Black's bishop gets out before e6." },
+        { "san": "Nf3", "name": "Short System", "why": "Calm and strong. You develop and wait for c5." },
+        { "san": "e6", "weight": 100, "why": "Black builds the chain." },
+        { "san": "Be2", "why": "Castle first. The bishop doesn't mind this square." },
+        { "san": "c5", "weight": 55, "why": "Black attacks your base." },
+        { "san": "Be3", "why": "Defend d4 with a piece and invite the trade." },
+        { "san": "cxd4", "weight": 60, "why": "Black takes." },
+        { "san": "Nxd4", "why": "The knight hits the f5 bishop." },
+        { "san": "Ne7", "weight": 100, "why": "Protects the bishop." },
+        { "san": "O-O", "why": "Castle with more space." }
+      ],
+      "plan": {
+        "title": "Queenside majority",
+        "ideas": [
+          "c4 opens the game while Black is still developing.",
+          "Bb5+ is annoying when Black's king is on e8.",
+          "f4 and f5 is the kingside plan."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2",
+      "moves": [
+        { "san": "Nd7", "weight": 45, "why": "Black waits with c5." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Ne7", "weight": 100, "why": "Heading for g6 or f5." },
+        { "san": "Nbd2", "why": "Head for b3, where it makes c5 harder." },
+        { "san": "h6", "weight": 60, "why": "A home on h7 for the bishop." },
+        { "san": "Nb3", "why": "Clamps down on c5." }
+      ],
+      "plan": {
+        "title": "Stop c5",
+        "ideas": [
+          "a4 and a5 gain more space.",
+          "Bd2 supports both sides.",
+          "If Black never gets c5 in, you are simply better."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 e5 Bf5",
+      "moves": [
+        { "san": "h4", "name": "Tal Variation", "why": "The hunting option. You want g4 and h5 to trap the bishop." },
+        { "san": "e6", "weight": 40, "trap": "Black shuts the door behind the bishop.", "why": "Natural and wrong." },
+        { "san": "g4", "why": "Chase it." },
+        { "san": "Be4", "weight": 100, "why": "The bishop runs to the centre." },
+        { "san": "f3", "why": "Chase it again." },
+        { "san": "Bg6", "weight": 100, "why": "The last safe square." },
+        { "san": "h5", "why": "Trapped. The bishop has nowhere to go." }
+      ],
+      "plan": {
+        "title": "A bishop for a pawn",
+        "ideas": [
+          "Take it and finish developing.",
+          "Your king is a little loose. Tidy up before attacking.",
+          "Trade pieces while ahead."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 e5 Bf5 h4",
+      "moves": [
+        { "san": "h5", "weight": 60, "why": "The right answer. The bishop is safe." },
+        { "san": "Bd3", "why": "Trade it off instead." },
+        { "san": "Bxd3", "weight": 100, "why": "Black trades." },
+        { "san": "Qxd3", "why": "Your queen is well placed." },
+        { "san": "e6", "weight": 100, "why": "Black closes the centre." },
+        { "san": "Nf3", "why": "Natural development." },
+        { "san": "c5", "weight": 60, "why": "Black hits d4." },
+        { "san": "c3", "why": "Hold it with a pawn, as in the French." }
+      ],
+      "plan": {
+        "title": "A French without the pain",
+        "ideas": [
+          "Bg5 is strong, since h6 is no longer possible.",
+          "The h5 pawn is a target.",
+          "Castle short, then bring the knight from d2 to f1 and g3."
+        ]
+      }
+    },
+    {
+      "from": "e4 c6 d4 d5 e5",
+      "moves": [
+        { "san": "c5", "weight": 25, "why": "Black skips Bf5 and hits d4 at once." },
+        { "san": "dxc5", "why": "Take it. Black has to spend time winning it back." },
+        { "san": "e6", "weight": 50, "why": "Opens the bishop to recapture." },
+        { "san": "Be3", "why": "Hold on to the pawn." },
+        { "san": "Nd7", "weight": 60, "why": "Attacks c5 and e5." },
+        { "san": "Nf3", "why": "Protects e5." },
+        { "san": "Bxc5", "weight": 100, "why": "Black gets the pawn back." },
+        { "san": "Bxc5", "why": "Trade the bishop that guards the dark squares." },
+        { "san": "Nxc5", "weight": 100, "why": "Black recaptures." },
+        { "san": "Qd4", "why": "The queen takes the best square on the board and hits c5." }
+      ],
+      "plan": {
+        "title": "Own the dark squares",
+        "ideas": [
+          "Nc3 and castle long.",
+          "b4 gains time on the c5 knight.",
+          "If the queen is chased from d4, a knight takes her place."
+        ]
+      }
+    }
+  ]
+}
