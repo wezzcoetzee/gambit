@@ -1,13 +1,14 @@
 import OpeningKit
 import SwiftUI
 
-/// A chess board. Tap a piece, then tap a square to move it. Works the same with a mouse, and
-/// every square is a button, so a keyboard can play it too.
+/// A chess board. Drag a piece, or tap it and then a square. Works the same with a mouse, and every
+/// square is a button, so a keyboard can play it too.
 ///
 /// Each marker means one thing: gold for the last move, a stronger gold with a dark inner border
 /// for the selected piece, green with a dark border for a revealed answer, red with a ✕ for a
 /// wrong try, and slate dots for where a move can go. Markers are solid colours, one per square
-/// shade, so they read the same on both. Only the pieces fade when the position changes.
+/// shade, so they read the same on both. Arrows show a revealed answer (green) and the reply that
+/// punishes a wrong try (red). Pieces slide to their squares when the position changes.
 struct BoardView: View {
     let position: Position
     /// The colour shown at the bottom.
@@ -15,6 +16,8 @@ struct BoardView: View {
     var lastMove: Move?
     var answer: Move?
     var wrong: Move?
+    /// The opponent's reply that punishes `wrong`.
+    var threat: Move?
     /// The moves the opening continues with. When set, only these get dots (none at the end of a
     /// line), and tapping a dotted square plays the move to it without selecting the piece first.
     /// When nil, a selected piece shows all its legal moves.
@@ -23,6 +26,12 @@ struct BoardView: View {
     var onMove: ((Move) -> Void)?
 
     @State private var selected: Square?
+    @State private var pieces: [PlacedPiece] = []
+    /// Resets by itself, animated, so a piece dropped somewhere illegal glides home.
+    @GestureState(resetTransaction: Transaction(animation: .easeOut(duration: 0.16))) private var drag: Drag?
+    @AppStorage(BoardTheme.settingKey) private var theme = BoardTheme.opening
+    @Environment(\.openingHue) private var hue
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var rotor
     @Environment(\.accessibilityDifferentiateWithoutColor) private var withoutColor
@@ -36,8 +45,15 @@ struct BoardView: View {
         return max(0, (CGFloat(top) - 0.5) / 8)
     }
 
+    private struct Drag {
+        let from: Square
+        var location: CGPoint
+    }
+
     var body: some View {
         let targets = self.targets
+        let colors = theme.colors(hue: hue)
+        let checked = position.isInCheck ? Square.all.first { position[$0] == king } : nil
         let ranks = perspective == .white ? Array((0..<8).reversed()) : Array(0..<8)
         let files = perspective == .white ? Array(0..<8) : Array((0..<8).reversed())
 
@@ -51,6 +67,8 @@ struct BoardView: View {
                                 cell(
                                     square,
                                     size: size,
+                                    colors: colors,
+                                    checked: checked == square,
                                     target: targets.contains(square),
                                     fileLabel: rank == ranks.last,
                                     rankLabel: file == files.first
@@ -60,6 +78,11 @@ struct BoardView: View {
                     }
                 }
             }
+            .overlay { pieceLayer(size: size) }
+            .overlay { arrows(size: size) }
+            // Wins over the squares' buttons once the finger moves. At accessibility sizes the board
+            // sits in a scroll view, where a drag has to scroll.
+            .highPriorityGesture(dragging(size: size), including: onMove == nil || typeSize.isAccessibilitySize ? .subviews : .all)
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .contain)
@@ -75,12 +98,87 @@ struct BoardView: View {
                 AccessibilityRotorEntry(Text(spokenLabel(square)), id: square, in: rotor)
             }
         }
-        .onChange(of: position) { selected = nil }
+        .onChange(of: position, initial: true) { old, new in
+            selected = nil
+            pieces = PlacedPiece.follow(pieces, to: new)
+            guard old != new, lastMove != nil else { return }
+            let captured = Square.all.count { old[$0] != nil } > Square.all.count { new[$0] != nil }
+            (captured ? Sound.capture : .move).play()
+        }
     }
 
-    /// Book moves when the opening lists them (narrowed to the selected piece), otherwise the
-    /// selected piece's legal moves.
+    private var king: Piece { Piece(side: position.sideToMove, kind: .king) }
+
+    private func center(of square: Square, size: CGFloat) -> CGPoint {
+        let column = perspective == .white ? square.file : 7 - square.file
+        let row = perspective == .white ? 7 - square.rank : square.rank
+        return CGPoint(x: (CGFloat(column) + 0.5) * size, y: (CGFloat(row) + 0.5) * size)
+    }
+
+    private func square(at point: CGPoint, size: CGFloat) -> Square? {
+        let column = Int((point.x / size).rounded(.down)), row = Int((point.y / size).rounded(.down))
+        return Square(file: perspective == .white ? column : 7 - column, rank: perspective == .white ? 7 - row : row)
+    }
+
+    private func dragging(size: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .updating($drag) { value, state, _ in
+                guard let from = square(at: value.startLocation, size: size), position[from]?.side == position.sideToMove else { return }
+                state = Drag(from: from, location: value.location)
+            }
+            .onEnded { value in
+                guard let from = square(at: value.startLocation, size: size), let to = square(at: value.location, size: size),
+                      let move = playable.first(where: { $0.from == from && $0.to == to }) else { return }
+                selected = nil
+                onMove?(move)
+            }
+    }
+
+    private func pieceLayer(size: CGFloat) -> some View {
+        ZStack {
+            if let drag, let over = square(at: drag.location, size: size) {
+                Rectangle()
+                    .strokeBorder(.white, lineWidth: max(size * 0.06, 2))
+                    .frame(width: size, height: size)
+                    .position(center(of: over, size: size))
+            }
+            ForEach(pieces) { placed in
+                let held = drag?.from == placed.square
+                PieceGlyph(piece: placed.piece, size: size)
+                    .scaleEffect(held ? 1.5 : 1)
+                    .position(held ? drag?.location ?? .zero : center(of: placed.square, size: size))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: placed.square)
+                    .zIndex(held ? 1 : 0)
+                    .transition(.opacity.animation(reduceMotion ? nil : .easeOut(duration: 0.15)))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func arrows(size: CGFloat) -> some View {
+        ZStack {
+            if let answer { arrow(answer, color: Marker.answerArrow, size: size) }
+            if let threat { arrow(threat, color: Marker.threatArrow, size: size) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func arrow(_ move: Move, color: Color, size: CGFloat) -> some View {
+        Arrow(from: center(of: move.from, size: size), to: center(of: move.to, size: size), width: size * 0.16)
+            .fill(color.opacity(0.85))
+    }
+
+    /// Pawns reaching the last rank become queens. No opening line needs anything else.
+    private var playable: [Move] {
+        position.legalMoves().filter { ($0.promotion ?? .queen) == .queen }
+    }
+
+    /// Book moves when the opening lists them (narrowed to the piece in hand), otherwise that piece's
+    /// legal moves.
     private var targets: Set<Square> {
+        let selected = drag?.from ?? selected
         if let book {
             return Set(book.filter { selected == nil || $0.from == selected }.map(\.to))
         }
@@ -96,12 +194,15 @@ struct BoardView: View {
         "\(square.name), \(position[square].map(\.spokenName) ?? "empty")"
     }
 
-    private func cell(_ square: Square, size: CGFloat, target: Bool, fileLabel: Bool, rankLabel: Bool) -> some View {
+    private func cell(_ square: Square, size: CGFloat, colors: BoardTheme.Colors, checked: Bool, target: Bool, fileLabel: Bool, rankLabel: Bool) -> some View {
         let light = !(square.file + square.rank).isMultiple(of: 2)
         let piece = position[square]
         return Button { tap(square) } label: {
             ZStack {
-                fill(square, light: light)
+                fill(square, light: light, colors: colors)
+                if checked {
+                    Rectangle().fill(RadialGradient(colors: [Marker.check, Marker.check.opacity(0)], center: .center, startRadius: size * 0.15, endRadius: size * 0.65))
+                }
                 if answer?.from == square || answer?.to == square {
                     Rectangle().strokeBorder(Marker.answerBorder, lineWidth: max(size * 0.04, 2))
                 } else if selected == square {
@@ -118,10 +219,6 @@ struct BoardView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: piece == nil ? .center : .topTrailing)
                         .padding(size * 0.07)
                 }
-                ZStack {
-                    if let piece { PieceGlyph(piece: piece, size: size).transition(.opacity) }
-                }
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: piece)
                 if target {
                     let dot = light ? Marker.dot.light : Marker.dot.dark
                     if piece == nil {
@@ -143,14 +240,14 @@ struct BoardView: View {
         .accessibilityRemoveTraits(onMove == nil ? .isButton : [])
     }
 
-    private func fill(_ square: Square, light: Bool) -> Color {
+    private func fill(_ square: Square, light: Bool, colors: BoardTheme.Colors) -> Color {
         let marker: Marker? =
             if answer?.from == square || answer?.to == square { .answer }
             else if selected == square { .selected }
             else if wrong?.from == square || wrong?.to == square { .wrong }
             else if lastMove?.from == square || lastMove?.to == square { .lastMove }
             else { nil }
-        guard let marker else { return light ? Theme.lightSquare : Theme.darkSquare }
+        guard let marker else { return light ? colors.light : colors.dark }
         return light ? marker.light : marker.dark
     }
 
@@ -195,8 +292,7 @@ struct BoardView: View {
 
     private func tap(_ square: Square) {
         guard let onMove else { return }
-        // Pawns reaching the last rank become queens. No opening line needs anything else.
-        let legal = position.legalMoves().filter { ($0.promotion ?? .queen) == .queen }
+        let legal = playable
         let bookMovesHere = (book ?? []).filter { $0.to == square }
         if let move = legal.first(where: { $0.from == selected && $0.to == square }) {
             selected = nil
@@ -225,9 +321,96 @@ private struct Marker {
     static let answer = Marker(light: Color(red: 0.64, green: 0.86, blue: 0.62), dark: Color(red: 0.42, green: 0.68, blue: 0.45))
     /// Dark enough to stand out against both square shades and the green fill.
     static let answerBorder = Color(red: 0.04, green: 0.28, blue: 0.10)
+    static let answerArrow = Color(red: 0.08, green: 0.50, blue: 0.22)
+    static let threatArrow = Color(red: 0.78, green: 0.12, blue: 0.14)
+    static let check = Color(red: 0.92, green: 0.10, blue: 0.10)
     static let wrongMark = Color(red: 0.42, green: 0.06, blue: 0.06)
     /// Move dots: slate on both shades, each above 3:1 against its square.
     static let dot = Marker(light: Color(red: 0.40, green: 0.44, blue: 0.50), dark: Color(red: 0.20, green: 0.23, blue: 0.28))
+}
+
+/// A piece that keeps its identity from move to move, so the board can slide it.
+private struct PlacedPiece: Identifiable {
+    let id: Int
+    let piece: Piece
+    var square: Square
+
+    /// Carries `old` over to `position`: pieces that stayed keep their place, and one that left a
+    /// square goes to where the same kind of piece appeared.
+    static func follow(_ old: [PlacedPiece], to position: Position) -> [PlacedPiece] {
+        var moved = old.filter { position[$0.square] != $0.piece }
+        let stayed = old.filter { position[$0.square] == $0.piece }
+        let taken = Set(stayed.map(\.square))
+        var nextID = (old.map(\.id).max() ?? -1) + 1
+        let arrived = Square.all.compactMap { square -> PlacedPiece? in
+            guard let piece = position[square], !taken.contains(square) else { return nil }
+            if let index = moved.firstIndex(where: { $0.piece == piece }) {
+                var placed = moved.remove(at: index)
+                placed.square = square
+                return placed
+            }
+            defer { nextID += 1 }
+            return PlacedPiece(id: nextID, piece: piece, square: square)
+        }
+        return stayed + arrived
+    }
+}
+
+private struct Arrow: Shape {
+    let from: CGPoint
+    let to: CGPoint
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let length = hypot(to.x - from.x, to.y - from.y)
+        let head = width * 2.4
+        var path = Path()
+        path.addLines([
+            CGPoint(x: width, y: -width / 2), CGPoint(x: length - head, y: -width / 2),
+            CGPoint(x: length - head, y: -width * 1.4), CGPoint(x: length, y: 0),
+            CGPoint(x: length - head, y: width * 1.4), CGPoint(x: length - head, y: width / 2),
+            CGPoint(x: width, y: width / 2),
+        ])
+        path.closeSubpath()
+        let turn = CGAffineTransform(translationX: from.x, y: from.y).rotated(by: atan2(to.y - from.y, to.x - from.x))
+        return path.applying(turn)
+    }
+}
+
+/// A small picture of a position, drawn in one pass so a screen of them stays light.
+struct MiniBoard: View {
+    let position: Position
+    let perspective: Side
+    let hue: Double
+    @AppStorage(BoardTheme.settingKey) private var theme = BoardTheme.opening
+
+    var body: some View {
+        let colors = theme.colors(hue: hue)
+        Canvas { context, canvas in
+            let size = canvas.width / 8
+            for square in Square.all {
+                let column = perspective == .white ? square.file : 7 - square.file
+                let row = perspective == .white ? 7 - square.rank : square.rank
+                let rect = CGRect(x: CGFloat(column) * size, y: CGFloat(row) * size, width: size, height: size)
+                context.fill(Path(rect), with: .color((square.file + square.rank).isMultiple(of: 2) ? colors.dark : colors.light))
+                guard let piece = position[square] else { continue }
+                let glyph = Text(piece.kind.glyph).font(.system(size: size * 0.95))
+                let center = CGPoint(x: rect.midX, y: rect.midY)
+                let ink = context.resolve(glyph.foregroundStyle(.black))
+                if piece.side == .white {
+                    for (x, y) in [(-1.0, 0.0), (1, 0), (0, -1), (0, 1)] {
+                        context.draw(ink, at: CGPoint(x: center.x + x * size * 0.05, y: center.y + y * size * 0.05))
+                    }
+                    context.draw(context.resolve(glyph.foregroundStyle(.white)), at: center)
+                } else {
+                    context.draw(ink, at: center)
+                }
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: 8))
+        .accessibilityHidden(true)
+    }
 }
 
 /// A chess symbol. Both sides use the solid glyph, so they are the same weight. White's is drawn

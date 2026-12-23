@@ -14,9 +14,17 @@ struct OpeningView: View {
     /// The learned column's width, growing with the text.
     @ScaledMetric(relativeTo: .footnote) private var learnedColumn: CGFloat = 52
     /// A legal move the learner played on the board that the opening does not cover.
-    @State private var offBook: String?
+    @State private var offBook: OffBook?
     /// Counts off-book tries, so the same wrong move twice still gets its haptic.
     @State private var offBookTries = 0
+
+    private struct OffBook: Equatable {
+        let move: Move
+        let san: String
+        /// Tells two tries of the same move apart.
+        let attempt: Int
+        var critique: Critique?
+    }
 
     /// Where each opening was left in Learn: opening id to the id of the last move.
     private static let savedLinesKey = "learnLine"
@@ -46,19 +54,21 @@ struct OpeningView: View {
 
     var body: some View {
         let focusMoves = [path.last?.move].compactMap { $0 } + options.map(\.move)
-        BoardScreen(scrollKey: (path.last?.id ?? "") + (offBook ?? ""), focus: BoardView.focus(on: focusMoves, perspective: opening.side)) {
+        BoardScreen(scrollKey: (path.last?.id ?? "") + (offBook?.san ?? ""), focus: BoardView.focus(on: focusMoves, perspective: opening.side)) {
             BoardView(
                 position: position,
                 perspective: opening.side,
                 lastMove: path.last?.move,
+                wrong: offBook?.move,
+                threat: offBook?.critique?.reply,
                 book: options.map(\.move)
             ) { move in
                 if let node = options.first(where: { $0.move == move }) {
                     go(to: path + [node])
                 } else {
                     let san = position.san(for: move)
-                    offBook = san
                     offBookTries += 1
+                    offBook = OffBook(move: move, san: san, attempt: offBookTries)
                     AccessibilityNotification.Announcement("\(spokenMove(san)) is not in this opening.").post()
                 }
             }
@@ -67,10 +77,10 @@ struct OpeningView: View {
             if let offBook {
                 StatusView(status: Status(
                     icon: "questionmark.circle.fill",
-                    title: "\(offBook) is not in this opening",
-                    detail: "Play a dotted square or pick a move below.",
+                    title: "\(offBook.san) is not in this opening",
+                    detail: offBook.critique?.text ?? "Play a dotted square or pick a move below.",
                     tone: .attention,
-                    spokenTitle: "\(spokenMove(offBook)) is not in this opening"
+                    spokenTitle: "\(spokenMove(offBook.san)) is not in this opening"
                 ))
             }
             if let note {
@@ -124,8 +134,11 @@ struct OpeningView: View {
                 .accessibilityHidden(true)
         }
         .toolbar {
-            if !atEnd {
-                ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .primaryAction) {
+                if atEnd {
+                    NavigationLink("Play on") { GameHost(opening: opening, line: path) }
+                        .accessibilityLabel("Play on from here against the engine")
+                } else {
                     spar(sparLabel)
                         .keyboardShortcut(.return, modifiers: .command)
                         .accessibilityLabel("Spar from here")
@@ -134,6 +147,13 @@ struct OpeningView: View {
             }
         }
         .sensoryFeedback(.warning, trigger: offBookTries)
+        .environment(\.openingHue, opening.hue)
+        .task(id: offBook?.attempt) {
+            guard let tried = offBook, let critique = await Coach.critique(of: tried.move, insteadOf: options.map(\.move), in: position),
+                  offBook == tried else { return }
+            offBook?.critique = critique
+            AccessibilityNotification.Announcement(critique.text).post()
+        }
         .navigationTitle(opening.name)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -160,7 +180,12 @@ struct OpeningView: View {
             Text("\(learned) of \(moves.count) moves learned" + (due > 0 ? " · \(due) due" : ""))
                 .font(.panelSmall)
                 .foregroundStyle(Theme.dim)
-            ProgressBar(moves: moves)
+            ProgressBar(moves: moves, hue: opening.hue)
+            HStack(spacing: 8) {
+                Crowns(opening: opening)
+                Text("Finish a line, then play on to win crowns.").foregroundStyle(Theme.dim)
+            }
+            .font(.panelSmall)
             if learned == 0 {
                 // Walking moves here doesn't count; say so before the learner wonders why.
                 Text("Tap a dotted square or Next to walk the moves. They count as learned once you play them in Spar.")

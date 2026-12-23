@@ -51,20 +51,28 @@ schemes:
 EOF
 (cd $WORK && xcodegen generate --quiet)
 
+# A new simulator takes minutes to boot the first time, so it does that during the build.
+xcrun simctl boot $IPHONE
+xcrun simctl boot $IPAD
+
 echo "Building…"
 xcodebuild build-for-testing -project $WORK/Shots.xcodeproj -scheme Shots -destination "id=$IPHONE" \
   -derivedDataPath $WORK/dd -quiet
 
-for SIM DEVICE in $IPHONE iphone $IPAD ipad; do
-  echo "Capturing $DEVICE…"
-  xcrun simctl boot $SIM
+capture() {
+  local SIM=$1 DEVICE=$2
   xcrun simctl bootstatus $SIM >/dev/null
   xcrun simctl status_bar $SIM override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
   rm -rf $OUT/$DEVICE
   TEST_RUNNER_SHOTS_DIR=$OUT/$DEVICE xcodebuild test-without-building -project $WORK/Shots.xcodeproj \
-    -scheme Shots -destination "id=$SIM" -derivedDataPath $WORK/dd -quiet
-done
+    -scheme Shots -destination "id=$SIM" -derivedDataPath $WORK/dd -resultBundlePath $WORK/$DEVICE.xcresult -quiet
+}
+echo "Capturing iPhone and iPad…"
+capture $IPHONE iphone & PHONE_JOB=$!
+capture $IPAD ipad & PAD_JOB=$!
+wait $PHONE_JOB
+wait $PAD_JOB
 
 # The screen is captured in the iPad's native portrait orientation; turn the landscape shots upright.
 for f in $OUT/ipad/*.png; do sips -r 270 $f >/dev/null; done

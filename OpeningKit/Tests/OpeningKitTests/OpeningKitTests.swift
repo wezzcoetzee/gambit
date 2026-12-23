@@ -42,7 +42,7 @@ func moveGenerationMatchesPublishedCounts(fen: String, depth: Int, expected: Int
 
 @Test func checkMarksDoNotMakeADifferentMove() throws {
     func opening(_ lines: String) throws -> Opening {
-        try Opening(json: Data(#"{"id":"t","name":"T","level":"beginner","side":"white","summary":"","lines":[\#(lines)]}"#.utf8))
+        try Opening(json: Data(#"{"id":"t","name":"T","level":"beginner","side":"white","summary":"","hue":0,"lines":[\#(lines)]}"#.utf8))
     }
     let mainLine = #"{"from":"","moves":[{"san":"e4","why":""},{"san":"f5","why":""},{"san":"Qh5+","why":""}]}"#
 
@@ -67,4 +67,34 @@ func moveGenerationMatchesPublishedCounts(fen: String, depth: Int, expected: Int
     #expect(second == Card(streak: 2, due: now + 4 * day))
 
     #expect(Scheduler.grade(second, correct: false, now: now + day) == Card(streak: 0, due: now + day))
+}
+
+@Test func gamesEndByMateStalemateAndBareKings() throws {
+    func outcome(_ fen: String) throws -> Outcome? { try #require(Position(fen: fen)).outcome }
+    #expect(try outcome("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq -") == .checkmate(winner: .black))
+    #expect(try outcome("7k/5Q2/6K1/8/8/8/8/8 b - -") == .stalemate)
+    #expect(try outcome("8/8/4k3/8/8/3NK3/8/8 w - -") == .insufficientMaterial)
+    #expect(Position.start.outcome == nil)
+}
+
+/// Positions reached by different move orders must be equal, or repetition would be missed.
+@Test func aDoublePawnPushOnlyMattersWhenItCanBeCaptured() throws {
+    func after(_ line: String) throws -> Position {
+        try line.split(separator: " ").reduce(.start) { $0.applying(try #require($0.move(san: String($1)))) }
+    }
+    #expect(try after("e4 e5 Nf3") == after("Nf3 e5 e4"))
+    #expect(try after("e4 a6 e5 d5").move(san: "exd6") != nil)
+}
+
+@Test func engineFindsMateAndPunishesABlunder() throws {
+    let backRank = try #require(Position(fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - -"))
+    #expect(Engine.best(in: backRank, depth: 3).map { backRank.san(for: $0.move) } == "Rd8#")
+
+    // Two Knights: Nxe5 gives a knight for a pawn, d3 holds everything.
+    let line = "e4 e5 Nf3 Nc6 Bc4 Nf6".split(separator: " ")
+    let position = try line.reduce(Position.start) { $0.applying(try #require($0.move(san: String($1)))) }
+    let moves = try ["Nxe5", "d3"].map { try #require(position.move(san: $0)) }
+    let results = Engine.assess(moves, in: position, depth: 3)
+    #expect(results[0].reply.map { position.applying(moves[0]).san(for: $0) } == "Nxe5")
+    #expect(results[0].score < results[1].score - 150)
 }

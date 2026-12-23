@@ -3,6 +3,7 @@
   "name": "Queen's Gambit Declined",
   "level": "beginner",
   "side": "black",
+  "hue": 0.78,
   "summary": "Answer d4 with d5 and hold the centre with e6. Solid, easy to remember, and the same setup works against most of White's queen pawn systems.",
   "lines": [
     {
@@ -164,6 +165,67 @@
           "b6 and Bb7 develop the last minor piece.",
           "Qe7 supports the e5 break.",
           "Keep a knight ready to challenge anything that lands on e5."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7",
+      "moves": [
+        { "san": "e3", "weight": 55, "why": "White sees it coming." },
+        { "san": "Be7", "why": "Back to normal. You lost nothing by trying." },
+        { "san": "Nf3", "weight": 100, "why": "White develops." },
+        { "san": "O-O", "why": "King safe, standard Queen's Gambit." }
+      ],
+      "plan": {
+        "title": "No harm done",
+        "ideas": [
+          "b6 and Bb7, or c6 and Re8.",
+          "Ne4 trades pieces when you feel cramped.",
+          "c5 is your freeing break."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5",
+      "moves": [
+        { "san": "e4", "name": "Blackmar-Diemer Gambit", "weight": 10, "why": "White throws a pawn at you to get open lines." },
+        { "san": "dxe4", "why": "Take it. The gambit isn't sound." },
+        { "san": "Nc3", "weight": 100, "why": "White attacks e4." },
+        { "san": "Nf6", "why": "Defend the pawn and develop." },
+        { "san": "f3", "weight": 100, "why": "White insists." },
+        { "san": "exf3", "why": "Take the second offer and keep the pawn." },
+        { "san": "Nxf3", "weight": 100, "why": "White has quick development for it." },
+        { "san": "e6", "why": "Solid. Your king will be safe behind this." },
+        { "san": "Bg5", "weight": 60, "why": "White pins the knight." },
+        { "san": "Be7", "why": "Break the pin and castle next." }
+      ],
+      "plan": {
+        "title": "Safely a pawn up",
+        "ideas": [
+          "Castle, then hit the centre with c5.",
+          "Trade pieces. White's attack runs out of fuel.",
+          "Expect Bd3 and Qe1 to h4. Meet it with h6 at the right time."
+        ]
+      }
+    },
+    {
+      "from": "d4 d5",
+      "moves": [
+        { "san": "Nc3", "name": "Jobava London", "weight": 10, "why": "White develops the knight in front of the c-pawn and wants a quick Nb5." },
+        { "san": "Nf6", "why": "Develop and hold e4." },
+        { "san": "Bf4", "weight": 100, "why": "The bishop looks at c7." },
+        { "san": "a6", "why": "Stops Nb5 for good, which was White's whole idea." },
+        { "san": "e3", "weight": 100, "why": "White opens the light bishop." },
+        { "san": "e6", "why": "Solid. The dark bishop is next." },
+        { "san": "Nf3", "weight": 60, "why": "White develops." },
+        { "san": "c5", "why": "The c3 knight blocks White's c-pawn, so this break is strong." }
+      ],
+      "plan": {
+        "title": "Take the queenside",
+        "ideas": [
+          "Nc6 and b5 gain space.",
+          "Bd6 trades White's best piece.",
+          "White's c-pawn is stuck. Use the c-file."
         ]
       }
     }

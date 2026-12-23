@@ -2,7 +2,8 @@ import Foundation
 import Observation
 import OpeningKit
 
-/// Review cards for every move the learner has attempted, saved on the device.
+/// Review cards for every move the learner has attempted, with their streak, wins and best Rush.
+/// Saved on the device.
 @MainActor
 @Observable
 final class ProgressStore {
@@ -11,8 +12,16 @@ final class ProgressStore {
     }
 
     private static let storageKey = "cards"
+    private static let daysKey = "activeDays"
+    private static let winsKey = "wins"
+    private static let rushKey = "rushBest"
 
     private var cards: [String: Card]
+    /// Days with at least one move played, as "2026-12-23" in the learner's own calendar.
+    private var activeDays: Set<String>
+    /// Opening id to the engine strengths beaten from it.
+    private var wins: [String: [String]]
+    private(set) var rushBest: Int
     /// The time statuses are judged against. It moves forward when a card falls due, so views
     /// that show statuses redraw while the app stays open.
     private var now = Date.now
@@ -22,6 +31,9 @@ final class ProgressStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         cards = Self.load(from: defaults)
+        activeDays = Set(defaults.stringArray(forKey: Self.daysKey) ?? [])
+        wins = defaults.dictionary(forKey: Self.winsKey) as? [String: [String]] ?? [:]
+        rushBest = defaults.integer(forKey: Self.rushKey)
         refresh()
     }
 
@@ -55,10 +67,51 @@ final class ProgressStore {
         return open.first { learned(in: $0.decisions) > 0 } ?? open.first
     }
 
-    func record(_ node: MoveNode, correct: Bool) {
-        cards[node.id] = Scheduler.grade(cards[node.id], correct: correct, now: .now)
+    func record(_ node: MoveNode, correct: Bool, at date: Date = .now) {
+        cards[node.id] = Scheduler.grade(cards[node.id], correct: correct, now: date)
         defaults.set(try? JSONEncoder().encode(cards), forKey: Self.storageKey)
+        if activeDays.insert(Self.day(date)).inserted {
+            defaults.set(activeDays.sorted(), forKey: Self.daysKey)
+        }
         refresh()
+    }
+
+    /// Days played in a row up to today. Today still to come doesn't break it.
+    func streak(on date: Date = .now) -> Int {
+        var day = isActive(on: date) ? date : Self.previous(date)
+        var length = 0
+        while isActive(on: day) {
+            length += 1
+            day = Self.previous(day)
+        }
+        return length
+    }
+
+    func isActive(on date: Date) -> Bool { activeDays.contains(Self.day(date)) }
+
+    func hasBeaten(_ strength: Engine.Strength, with opening: Opening) -> Bool {
+        wins[opening.id]?.contains(strength.rawValue) ?? false
+    }
+
+    func recordWin(against strength: Engine.Strength, with opening: Opening) {
+        guard !hasBeaten(strength, with: opening) else { return }
+        wins[opening.id, default: []].append(strength.rawValue)
+        defaults.set(wins, forKey: Self.winsKey)
+    }
+
+    func recordRush(_ score: Int) {
+        guard score > rushBest else { return }
+        rushBest = score
+        defaults.set(score, forKey: Self.rushKey)
+    }
+
+    private static func day(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    private static func previous(_ date: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date.addingTimeInterval(-86_400)
     }
 
     /// Moves `now` to the present and sleeps until the next card falls due.

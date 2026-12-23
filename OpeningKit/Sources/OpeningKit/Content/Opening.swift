@@ -51,11 +51,23 @@ public struct Opening: Identifiable, Sendable {
     /// The colour the learner plays.
     public let side: Side
     public let summary: String
+    /// The opening's own colour, as a hue from 0 to 1. Its cards and board carry it.
+    public let hue: Double
     /// The possible first moves.
     public let roots: [MoveNode]
 
     /// Every move the learner has to know.
     public var decisions: [MoveNode] { roots.flatMap { $0.decisions(for: side) } }
+
+    /// The position the opening is known by: the one after its first named move.
+    public var signature: Position {
+        var node = roots.first
+        while let current = node {
+            if current.name != nil, current.mover == side { return current.position }
+            node = current.children.first
+        }
+        return roots.first?.position ?? .start
+    }
 
     /// The moves from the start position down to the node with `id`.
     public func path(to id: String) -> [MoveNode]? {
@@ -108,6 +120,7 @@ private struct OpeningFile: Decodable {
     let level: Level
     let side: Side
     let summary: String
+    let hue: Double
     let lines: [LineSpec]
 }
 
@@ -176,6 +189,7 @@ extension Opening {
                 throw ContentError.nonPositiveWeight(opening: file.id, line: trail.joined(separator: " "))
             }
             let next = position.applying(move)
+            let children = try draft.children.map { try resolve($0, after: next, trail: trail) }
             return MoveNode(
                 id: "\(file.id):\(trail.joined(separator: " "))",
                 move: move,
@@ -186,7 +200,9 @@ extension Opening {
                 trap: draft.spec.trap,
                 plan: draft.plan,
                 position: next,
-                children: try draft.children.map { try resolve($0, after: next, trail: trail) }
+                // The opponent's commonest reply comes first. The learner's moves keep the file's order,
+                // which puts the recommended one first.
+                children: next.sideToMove == file.side ? children : children.sorted { $0.weight > $1.weight }
             )
         }
 
@@ -196,6 +212,7 @@ extension Opening {
             level: file.level,
             side: file.side,
             summary: file.summary,
+            hue: file.hue,
             roots: try root.children.map { try resolve($0, after: .start, trail: []) }
         )
     }

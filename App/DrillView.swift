@@ -38,6 +38,7 @@ struct DrillHost: View {
                 DrillView(model: model, mode: mode, remaining: remaining, carried: carried, nextTitle: nextTitle?(model)) { advance(from: model) }
                     // A fresh view per drill, so each one starts at the top and announces its first move.
                     .id(ObjectIdentifier(model))
+                    .environment(\.openingHue, model.opening.hue)
             } else if started {
                 caughtUpView
             }
@@ -151,6 +152,7 @@ struct DrillView: View {
                 lastMove: model.path.last?.move,
                 answer: model.revealed?.move,
                 wrong: model.wrongTry,
+                threat: model.critique?.reply,
                 onMove: model.phase == .yourMove ? { model.attempt($0) } : nil
             )
         } content: {
@@ -174,6 +176,11 @@ struct DrillView: View {
             if mode == .spar, model.phase == .finished, let plan = model.path.last?.plan { PlanCard(plan: plan) }
         } actions: {
             if model.phase == .finished {
+                if mode == .spar {
+                    NavigationLink("Play on") { GameHost(opening: model.opening, line: model.path) }
+                        .buttonStyle(BoxButtonStyle())
+                        .accessibilityLabel("Play on from here against the engine")
+                }
                 Button(nextLabel, action: onNext)
                     .buttonStyle(BoxButtonStyle(primary: true))
                     .keyboardShortcut(.defaultAction)
@@ -192,6 +199,11 @@ struct DrillView: View {
         .sensoryFeedback(.success, trigger: model.phase) { _, phase in phase == .finished && model.missedMoves == 0 }
         // On every off-line try, even the same move twice.
         .sensoryFeedback(.warning, trigger: model.updates) { _, _ in model.offLine != nil }
+        .onChange(of: model.misses) { old, new in if new > old { Sound.wrong.play() } }
+        .onChange(of: model.phase) { _, phase in
+            guard phase == .finished, model.slippedMoves == 0 else { return }
+            (mode == .spar ? Sound.win : .correct).play()
+        }
         .onAppear(perform: announce)
         .onChange(of: model.updates, announce)
         .task {
@@ -237,11 +249,12 @@ struct DrillView: View {
                     + (model.newlyLearned > 0 ? " · \(model.newlyLearned) new" : ""))
                     .font(.panelSmall)
                     .foregroundStyle(Theme.dim)
-                ProgressBar(moves: moves)
+                ProgressBar(moves: moves, hue: model.opening.hue)
             }
         }
         .padding(14)
-        .background(Theme.surface, in: .rect(cornerRadius: 12))
+        .background(Theme.card(model.opening.hue), in: .rect(cornerRadius: 12))
+        .overlay { if mode == .spar, model.slippedMoves == 0 { Burst(hue: model.opening.hue) } }
     }
 
     private var nextLabel: String {
@@ -270,7 +283,7 @@ struct DrillView: View {
         case .yourMove:
             if let answer = model.revealed {
                 // A wrong try after the answer is shown is named, so the tap doesn't seem lost.
-                let wrong = model.wrongTry.map { "\(model.position.san(for: $0)) is not in this opening. " } ?? ""
+                let wrong = model.wrongTry.map { "Not \(model.position.san(for: $0)). \(model.critique?.text ?? "")\n" } ?? ""
                 // White, not green: the learner needed help. The green squares mark the answer.
                 return Status(icon: "lightbulb.circle.fill", title: "Play \(answer.san)", detail: wrong + answer.why, spokenTitle: "Play \(spokenMove(answer.san))")
             } else if let move = model.offLine {
@@ -287,7 +300,7 @@ struct DrillView: View {
                 return Status(
                     icon: "xmark.circle.fill",
                     title: "\(san) is not in this opening",
-                    detail: "Try again, or tap Show me.",
+                    detail: (model.critique.map { $0.text + " " } ?? "") + "Try again, or tap Show me.",
                     tone: .bad,
                     spokenTitle: "\(spokenMove(san)) is not in this opening"
                 )

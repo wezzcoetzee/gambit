@@ -1,0 +1,178 @@
+{
+  "id": "alapin",
+  "name": "Alapin Sicilian",
+  "level": "beginner",
+  "side": "white",
+  "hue": 0.42,
+  "summary": "Your answer to 1...c5. Play c3 to build a full pawn centre and skip the mountain of Sicilian theory Black has prepared.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "e4", "why": "Your usual first move." },
+        { "san": "c5", "name": "Sicilian Defence", "weight": 100, "why": "Black fights for d4 from the side." },
+        { "san": "c3", "name": "Alapin Variation", "why": "Prepares d4, so you can recapture with a pawn and own the centre." },
+        { "san": "d5", "weight": 40, "why": "Black strikes before you get d4 in." },
+        { "san": "exd5", "why": "Take. The queen has to come out early." },
+        { "san": "Qxd5", "weight": 100, "why": "You can't chase her with Nc3 yet, but you will." },
+        { "san": "d4", "why": "The centre you wanted." },
+        { "san": "Nf6", "weight": 100, "why": "Develops." },
+        { "san": "Nf3", "why": "Develops and protects d4." },
+        { "san": "e6", "weight": 50, "why": "Black opens the dark bishop." },
+        { "san": "Bd3", "why": "Toward h7, ready to castle." },
+        { "san": "Nc6", "weight": 100, "why": "Attacks d4." },
+        { "san": "O-O", "why": "King safe first." },
+        { "san": "cxd4", "weight": 60, "why": "Black gives you an isolated pawn." },
+        { "san": "cxd4", "why": "Recapture with the pawn. It gives your pieces space." },
+        { "san": "Be7", "weight": 100, "why": "Black prepares to castle." },
+        { "san": "Nc3", "why": "Now c3 is free, and you hit the queen with tempo." }
+      ],
+      "plan": {
+        "title": "The active isolated pawn",
+        "ideas": [
+          "Bring rooks to e1 and c1.",
+          "Ne5 and Qf3 aim at the king.",
+          "Break with d5 when it opens lines. Avoid mass trades."
+        ]
+      }
+    },
+    {
+      "from": "e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3",
+      "moves": [
+        { "san": "Bg4", "weight": 45, "why": "Black pins the knight that guards d4." },
+        { "san": "Be2", "why": "Break the pin before it hurts." },
+        { "san": "e6", "weight": 100, "why": "Black opens the bishop." },
+        { "san": "h3", "why": "Ask the bishop to decide." },
+        { "san": "Bh5", "weight": 100, "why": "It keeps the pin." },
+        { "san": "O-O", "why": "Castle." },
+        { "san": "Nc6", "weight": 100, "why": "More pressure on d4." },
+        { "san": "Be3", "why": "Holds d4 and prepares to take on c5." }
+      ],
+      "plan": {
+        "title": "Easy development",
+        "ideas": [
+          "c4 chases the queen and gains space.",
+          "dxc5 is a real threat when the queens come off.",
+          "Nc3 follows once c4 has been played."
+        ]
+      }
+    },
+    {
+      "from": "e4 c5 c3",
+      "moves": [
+        { "san": "Nf6", "weight": 35, "why": "Black attacks e4 while c3 is occupied." },
+        { "san": "e5", "why": "Gain space with tempo." },
+        { "san": "Nd5", "weight": 100, "why": "The knight sits in the middle for now." },
+        { "san": "d4", "why": "Take the centre." },
+        { "san": "cxd4", "weight": 100, "why": "Black trades." },
+        { "san": "Nf3", "why": "Develop first. The pawn on d4 isn't going anywhere." },
+        { "san": "Nc6", "weight": 60, "why": "Black develops." },
+        { "san": "cxd4", "why": "Now recapture." },
+        { "san": "d6", "weight": 100, "why": "Black chips at e5." },
+        { "san": "Bc4", "why": "Attack the knight." },
+        { "san": "Nb6", "weight": 100, "why": "It retreats and hits your bishop." },
+        { "san": "Bb5", "why": "Pin the other knight. Black can't take on e5 comfortably." }
+      ],
+      "plan": {
+        "title": "Hold e5, develop fast",
+        "ideas": [
+          "Castle at once.",
+          "Take on d6 when it leaves Black with a weak pawn.",
+          "Nc3 and Bg5 finish your development."
+        ]
+      }
+    },
+    {
+      "from": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3",
+      "moves": [
+        { "san": "e6", "weight": 40, "why": "Black builds a small, solid centre." },
+        { "san": "cxd4", "why": "Recapture and enjoy the space." },
+        { "san": "d6", "weight": 100, "why": "Attacks e5." },
+        { "san": "Bc4", "why": "Develop and ask the d5 knight what it's doing." },
+        { "san": "Nc6", "weight": 100, "why": "Black adds pressure." },
+        { "san": "O-O", "why": "King safe. You have more room." }
+      ],
+      "plan": {
+        "title": "Space on the kingside",
+        "ideas": [
+          "Qe2 protects e5 and clears d1 for a rook.",
+          "Trade on d5 when it leaves Black with a bad bishop.",
+          "Ng5 or Qe4 aims at h7 once Black castles."
+        ]
+      }
+    },
+    {
+      "from": "e4 c5 c3",
+      "moves": [
+        { "san": "Nc6", "weight": 20, "why": "Black develops as if nothing happened." },
+        { "san": "d4", "why": "You get what you came for." },
+        { "san": "cxd4", "weight": 80, "why": "Black trades." },
+        { "san": "cxd4", "why": "Two pawns side by side." },
+        { "san": "d5", "weight": 80, "why": "Black has to fight now." },
+        { "san": "exd5", "why": "Take." },
+        { "san": "Qxd5", "weight": 100, "why": "The queen comes out." },
+        { "san": "Nf3", "why": "Guards d4." },
+        { "san": "Bg4", "weight": 60, "why": "Black pins and attacks d4 a third time." },
+        { "san": "Nc3", "why": "Hit the queen and let d4 go." },
+        { "san": "Bxf3", "weight": 60, "why": "Black goes for it." },
+        { "san": "gxf3", "why": "Recapture with the pawn. Keep the queens on for now." },
+        { "san": "Qxd4", "weight": 100, "why": "A free pawn, apparently." },
+        { "san": "Qxd4", "why": "Trade." },
+        { "san": "Nxd4", "weight": 100, "why": "Black is a pawn up." },
+        { "san": "Nb5", "why": "You hit d4 and threaten Nc7+. Black has nothing developed to help." }
+      ],
+      "plan": {
+        "title": "A pawn for the initiative",
+        "ideas": [
+          "After Nxb5, Bxb5+ and your two bishops rule an open board.",
+          "After Nc2+ and Nxa1, Nc7+ wins a rook back.",
+          "Rooks belong on the open c, d and e files."
+        ]
+      }
+    },
+    {
+      "from": "e4 c5 c3",
+      "moves": [
+        { "san": "e6", "weight": 20, "why": "Black prepares d5 in French style." },
+        { "san": "d4", "why": "Full centre." },
+        { "san": "d5", "weight": 100, "why": "Black challenges it." },
+        { "san": "e5", "why": "Advance. You now have a French Advance, which you play as well." },
+        { "san": "Nc6", "weight": 100, "why": "Attacks d4." },
+        { "san": "Nf3", "why": "Protects d4." },
+        { "san": "Qb6", "weight": 60, "why": "More pressure on d4 and b2." },
+        { "san": "a3", "why": "Prepares b4 to push Black back." }
+      ],
+      "plan": {
+        "title": "A French in disguise",
+        "ideas": [
+          "b4 gains space on the queenside.",
+          "Be2 or Bd3 and castle.",
+          "The same plans as in your French Advance."
+        ]
+      }
+    },
+    {
+      "from": "e4 c5 c3",
+      "moves": [
+        { "san": "d6", "weight": 20, "why": "A quiet setup." },
+        { "san": "d4", "why": "Take the centre." },
+        { "san": "Nf6", "weight": 100, "why": "Attacks e4." },
+        { "san": "Bd3", "why": "Protect e4 with a piece that wants to be here anyway." },
+        { "san": "g6", "weight": 60, "why": "Black fianchettoes." },
+        { "san": "Nf3", "why": "Develop." },
+        { "san": "Bg7", "weight": 100, "why": "The bishop looks at d4." },
+        { "san": "O-O", "why": "Castle behind a perfect centre." },
+        { "san": "O-O", "weight": 100, "why": "Black castles." },
+        { "san": "h3", "why": "Stops Bg4, which would pressure d4." }
+      ],
+      "plan": {
+        "title": "The big centre",
+        "ideas": [
+          "Re1 supports e5.",
+          "Answer cxd4 with cxd4, then Nc3 has its square back.",
+          "Push e5 when Black's knight has nowhere good to go."
+        ]
+      }
+    }
+  ]
+}

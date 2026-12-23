@@ -1,0 +1,179 @@
+{
+  "id": "vienna",
+  "name": "Vienna Gambit",
+  "level": "beginner",
+  "side": "white",
+  "hue": 0.87,
+  "summary": "An attacking alternative to the Italian. Develop the queen's knight, then throw the f-pawn at Black's centre and play for the king.",
+  "lines": [
+    {
+      "from": "",
+      "moves": [
+        { "san": "e4", "why": "Takes the centre." },
+        { "san": "e5", "weight": 100, "why": "Black does the same." },
+        { "san": "Nc3", "name": "Vienna Game", "why": "Defends e4 first, so the f-pawn is free to attack." },
+        { "san": "Nf6", "weight": 55, "why": "Black's most natural move." },
+        { "san": "f4", "name": "Vienna Gambit", "why": "The point. You strike at e5 while your e-pawn is protected." },
+        { "san": "d5", "weight": 30, "why": "The best reply. Black hits back in the centre." },
+        { "san": "fxe5", "why": "Take the pawn. The knight on f6 has to jump." },
+        { "san": "Nxe4", "weight": 100, "why": "Black lands in the middle." },
+        { "san": "Nf3", "why": "Stops Qh4+ and develops." },
+        { "san": "Be7", "weight": 60, "why": "Black prepares to castle." },
+        { "san": "d4", "why": "A full centre with a pawn on e5 cramping Black." },
+        { "san": "O-O", "weight": 100, "why": "Black castles." },
+        { "san": "Bd3", "why": "Challenge the e4 knight and aim at h7." }
+      ],
+      "plan": {
+        "title": "Attack behind the e5 pawn",
+        "ideas": [
+          "Castle, and your rook is already on the open f-file.",
+          "Trade the e4 knight, then play Qe1 to g3 or h4.",
+          "If Black pushes f5, take en passant when it opens lines."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3 Nf6 f4",
+      "moves": [
+        { "san": "exf4", "weight": 40, "trap": "Taking f4 lets the e-pawn chase the knight all the way home.", "why": "Black accepts, and drops into your favourite line." },
+        { "san": "e5", "why": "Kick the knight. It has no good square." },
+        { "san": "Ng8", "weight": 60, "why": "Back to where it started." },
+        { "san": "Nf3", "why": "Stops Qh4+. You have two extra moves for a pawn." },
+        { "san": "d6", "weight": 70, "why": "Black chips at the centre." },
+        { "san": "d4", "why": "Build it bigger." },
+        { "san": "dxe5", "weight": 100, "why": "Black takes." },
+        { "san": "Qe2", "why": "Pin the e5 pawn against the king." },
+        { "san": "Be7", "weight": 100, "why": "Black breaks the pin." },
+        { "san": "Qxe5", "why": "Active queen, and the f4 pawn falls next." }
+      ],
+      "plan": {
+        "title": "All your pieces, none of theirs",
+        "ideas": [
+          "Bxf4 and castle long.",
+          "Bc4 and Black's kingside is under fire.",
+          "Attack before Black finishes developing."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3 Nf6 f4 exf4 e5",
+      "moves": [
+        { "san": "Qe7", "weight": 40, "why": "Black pins the e-pawn to save the knight." },
+        { "san": "Qe2", "why": "Break the pin. Now the knight really must move." },
+        { "san": "Ng8", "weight": 100, "why": "Home again." },
+        { "san": "Nf3", "why": "Develop and cover h4." },
+        { "san": "d6", "weight": 100, "trap": "It looks natural, but the queen on e7 has no good square once Nd5 comes.", "why": "Black tries to break free." },
+        { "san": "Nd5", "why": "Hits the queen and c7 together." }
+      ],
+      "plan": {
+        "title": "Win material by force",
+        "ideas": [
+          "If the queen guards c7 from d8 or d7, open the e-file with exd6+.",
+          "Bxf4 develops with another attack on c7.",
+          "Castle long and the central files are yours."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3 Nf6 f4",
+      "moves": [
+        { "san": "Nc6", "weight": 20, "trap": "It lets your pawns push both knights around.", "why": "Black defends e5 with a piece." },
+        { "san": "fxe5", "why": "Take, and draw the knight forward." },
+        { "san": "Nxe5", "weight": 100, "why": "Black recaptures." },
+        { "san": "d4", "why": "Gain time by hitting the knight." },
+        { "san": "Nc6", "weight": 60, "why": "Back again." },
+        { "san": "e5", "why": "Now the other one." },
+        { "san": "Ng8", "weight": 100, "why": "Black has played four knight moves to get nowhere." },
+        { "san": "Nf3", "why": "A huge centre and an easy game." }
+      ],
+      "plan": {
+        "title": "Two pawns abreast",
+        "ideas": [
+          "Bc4 or Bd3, then castle.",
+          "d5 gains more time against the c6 knight.",
+          "Black will hit back with d6. Keep the centre and develop."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3 Nf6 f4",
+      "moves": [
+        { "san": "d6", "weight": 20, "why": "Solid but passive." },
+        { "san": "Nf3", "why": "Develop and keep the tension." },
+        { "san": "Nc6", "weight": 100, "why": "Black develops." },
+        { "san": "Bb5", "why": "Pin the knight that holds e5." },
+        { "san": "Bd7", "weight": 100, "why": "Black breaks the pin." },
+        { "san": "d3", "why": "Hold the centre and open the last bishop." }
+      ],
+      "plan": {
+        "title": "Pressure on e5",
+        "ideas": [
+          "Castle, and the f-file opens for you when pawns trade.",
+          "Trade on c6 if it wins the e5 pawn.",
+          "f5 gains kingside space when Black castles short."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3",
+      "moves": [
+        { "san": "Nc6", "weight": 30, "why": "Black mirrors you." },
+        { "san": "Bc4", "why": "With the f6 square empty, there is something better than f4." },
+        { "san": "Bc5", "weight": 60, "why": "Black mirrors again." },
+        { "san": "Qg4", "why": "Hits g7 straight away. This is hard to meet at the board." },
+        { "san": "g6", "weight": 40, "why": "Weakens the dark squares but holds." },
+        { "san": "Qf3", "why": "Threatens mate on f7." },
+        { "san": "Nf6", "weight": 100, "why": "Blocks." },
+        { "san": "Nge2", "why": "Develop and keep d5 for the other knight." }
+      ],
+      "plan": {
+        "title": "Dark-square holes",
+        "ideas": [
+          "d3 and Bg5 pin the f6 knight.",
+          "Nd5 piles on.",
+          "Castle long if you want an attack, short if you don't."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4",
+      "moves": [
+        { "san": "Qf6", "weight": 40, "trap": "The queen has left c7 unguarded. That matters more than f2.", "why": "Defends g7 and threatens mate on f2. It looks strong." },
+        { "san": "Nd5", "why": "Attacks the queen and c7 at the same time. Ignore f2." },
+        { "san": "Qxf2+", "weight": 100, "why": "Black takes with check." },
+        { "san": "Kd1", "why": "Your king is fine here. Black's queen is out of play, and g7 and c7 both hang." },
+        { "san": "Kf8", "weight": 100, "why": "Defends g7 and gives up castling." },
+        { "san": "Nh3", "why": "Attacks the queen again with a developing move." }
+      ],
+      "plan": {
+        "title": "A queen adrift",
+        "ideas": [
+          "d3 opens your bishop and helps hunt the queen.",
+          "Rf1 brings the rook to the f-file against the king.",
+          "Nxc7 is there when you want it. The attack is worth more."
+        ]
+      }
+    },
+    {
+      "from": "e4 e5 Nc3",
+      "moves": [
+        { "san": "Bc5", "weight": 15, "why": "Black develops the bishop first." },
+        { "san": "Nf3", "why": "Attack e5. The gambit is weaker when the bishop covers g1." },
+        { "san": "d6", "weight": 100, "why": "Defends e5." },
+        { "san": "d4", "why": "Open the centre with a gain of time." },
+        { "san": "exd4", "weight": 100, "why": "Black takes." },
+        { "san": "Nxd4", "why": "A strong centralised knight." },
+        { "san": "Nf6", "weight": 100, "why": "Attacks e4." },
+        { "san": "Be2", "why": "Quiet and strong. Castle next." }
+      ],
+      "plan": {
+        "title": "Space without risk",
+        "ideas": [
+          "Castle, then Be3 to challenge the c5 bishop.",
+          "f4 gains space once your king is safe.",
+          "Nb3 or Na4 hits the bishop."
+        ]
+      }
+    }
+  ]
+}
