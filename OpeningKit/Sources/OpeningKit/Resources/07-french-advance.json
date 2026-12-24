@@ -13,19 +13,27 @@
         { "san": "e6", "name": "French Defence", "weight": 100, "why": "Black prepares d5 and accepts a cramped bishop on c8." },
         { "san": "d4", "why": "Take the centre you are offered." },
         { "san": "d5", "weight": 100, "why": "Black challenges e4." },
-        { "san": "e5", "name": "Advance Variation", "why": "Gain space. The pawn on e5 takes f6 from Black's knight." },
+        { "san": "e5", "name": "Advance Variation", "why": "Gain space. The pawn on e5 takes f6 from Black's knight.",
+          "hint": "Gain space, and take a square away from Black's knight.", "arrows": "e5f6",
+          "quiz": { "answer": "It gains space and takes f6 from Black's knight", "wrong": ["It attacks the d5 pawn", "It opens the centre"] } },
         { "san": "c5", "weight": 90, "why": "Black attacks the base of your chain." },
-        { "san": "c3", "why": "Support d4 with a pawn." },
+        { "san": "c3", "why": "Support d4 with a pawn.",
+          "hint": "Black attacks the base of your chain. Support it.", "arrows": "c3d4",
+          "quiz": { "answer": "It supports d4, the base of your chain", "wrong": ["It attacks the c5 pawn", "It attacks the d5 pawn"] } },
         { "san": "Nc6", "weight": 90, "why": "A second attacker on d4." },
         { "san": "Nf3", "why": "A second defender." },
         { "san": "Qb6", "weight": 60, "why": "A third attacker, also looking at b2." },
-        { "san": "a3", "why": "Prepares b4 to take over the queenside." },
+        { "san": "a3", "why": "Prepares b4 to take over the queenside.",
+          "hint": "Prepare to gain space on the queenside.", "arrows": "a3b4",
+          "quiz": { "answer": "It prepares b4 to gain space on the queenside", "wrong": ["It defends the b2 pawn", "It attacks the queen on b6"] } },
         { "san": "Nh6", "weight": 50, "why": "The knight heads for f5 to hit d4 again." },
         { "san": "b4", "why": "Gain space and settle matters." },
         { "san": "cxd4", "weight": 100, "why": "Black releases the tension." },
         { "san": "cxd4", "why": "Recapture toward the centre." },
         { "san": "Nf5", "weight": 100, "why": "Three pieces hit d4." },
-        { "san": "Bb2", "why": "Three pieces defend it. The chain holds." }
+        { "san": "Bb2", "why": "Three pieces defend it. The chain holds.",
+          "hint": "Count the attackers of your centre pawn, then the defenders.", "arrows": "b2d4",
+          "quiz": { "answer": "It adds a third defender to d4", "wrong": ["It attacks the knight on f5", "It attacks the queen on b6"] } }
       ],
       "plan": {
         "title": "Hold d4, then expand",
@@ -64,7 +72,9 @@
         { "san": "Nxd4", "weight": 35, "trap": "There is a check on b5 waiting.", "why": "Black takes the second one too soon." },
         { "san": "Nxd4", "why": "Trade." },
         { "san": "Qxd4", "weight": 100, "why": "The queen takes and has no defender." },
-        { "san": "Bb5+", "why": "Discovered attack. The bishop checks and your queen takes hers next." }
+        { "san": "Bb5+", "why": "Discovered attack. The bishop checks and your queen takes hers next.",
+          "hint": "Black's queen has no defender. Move a piece out of the way with a check.", "arrows": "b5e8 d1d4",
+          "quiz": { "answer": "The check uncovers your queen's attack on Black's queen", "wrong": ["It is checkmate", "It attacks the rook on a8"] } }
       ],
       "plan": {
         "title": "The queen is gone",
@@ -123,7 +133,9 @@
         { "san": "Ba6", "weight": 100, "trap": "After the trade, the knight on a6 has no defender.", "why": "The point of b6, played one move too early." },
         { "san": "Bxa6", "why": "Take it." },
         { "san": "Nxa6", "weight": 100, "why": "Black recaptures and steps into a fork." },
-        { "san": "Qa4+", "why": "Check, and the a6 knight hangs." },
+        { "san": "Qa4+", "why": "Check, and the a6 knight hangs.",
+          "hint": "One queen move can attack two things at once.", "arrows": "a4e8 a4a6",
+          "quiz": { "answer": "It checks the king and attacks the loose knight", "wrong": ["It attacks the rook on a8", "It is checkmate"] } },
         { "san": "Qd7", "weight": 100, "why": "Black blocks the check." },
         { "san": "Qxa6", "why": "A clean extra piece." }
       ],

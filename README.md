@@ -8,12 +8,17 @@ you reach.
 - **Spar**: play the opening against a scripted opponent. It tries replies you haven't played
   yet, then the common ones, and can replay a line or move on to another from its last fork.
 - **Coach**: play a wrong move and the board shows the reply that punishes it, with what it costs.
+  Hints come in three steps: the idea (free), the piece, then the move.
+- **Why**: on key moves the coach asks for the reason too, then draws it on the board. A reason you
+  miss comes back in Review like a missed move.
 - **Play on**: a line ends where the game begins, so carry on against the built-in engine. Beat
   Casual, Club and Strong to win an opening's three crowns. The first two warn you before a blunder.
 - **Review**: every move you have played comes back on a spaced schedule, a missed one at once.
   A quiet notification (provisional, so there is no permission prompt) says when moves are due.
 - **Rush**: 90 seconds and three lives to answer positions from the openings you know. Misses go
   to Review.
+- **What to work on**: your lines ranked by recent accuracy, with the mistake you make most in each.
+  Practise the weakest from just before it goes wrong.
 
 Ten openings make a full repertoire. White: the Italian, London and Vienna, plus an answer to the
 Sicilian, French, Caro-Kann and the sidelines. Black: the Caro-Kann against 1.e4, and the Queen's
@@ -25,6 +30,12 @@ Gambit Declined or King's Indian against 1.d4. Each has its own colour, which it
   <img src="docs/screenshots/iphone/06-coach.png" width="160" alt="Coach: an arrow shows the reply that punishes a wrong move">
   <img src="docs/screenshots/iphone/08-game.png" width="160" alt="Play on: a warning before a blunder against the engine">
   <img src="docs/screenshots/iphone/09-rush.png" width="160" alt="Rush: a position, the score, lives and the clock">
+</p>
+
+<p>
+  <img src="docs/screenshots/iphone/10-hint.png" width="160" alt="Hint: the idea behind the move, with its squares in yellow">
+  <img src="docs/screenshots/iphone/11-why.png" width="160" alt="Why: the reason for c3, with arrows to the squares it controls">
+  <img src="docs/screenshots/iphone/12-weak-spots.png" width="160" alt="What to work on: lines ranked by recent accuracy">
 </p>
 
 <p>
@@ -105,6 +116,21 @@ wrong and last moves:
   "plan": { "title": "Same setup", "ideas": ["Castle, then Re1."] }
 }
 ```
+
+Three optional fields teach the idea behind one of the learner's moves:
+
+```json
+{
+  "san": "c3", "why": "Prepares d4 and takes b4 and d4 away from Black's pieces.",
+  "hint": "You want to play d4 next. Which quiet move prepares it and covers b4 as well?",
+  "arrows": "c3b4 c3d4",
+  "quiz": { "answer": "It prepares d4 and covers b4", "wrong": ["It defends the e4 pawn", "It defends the bishop on c4"] }
+}
+```
+
+`hint` replaces `why` as the first hint and must not name the move or its square. Each arrow starts
+at one of the mover's pieces and ends on a square it attacks or defends once the move is played. The
+tests also fail if a `wrong` reason that says "attacks the" or "defends the" is true.
 
 `weight` is how often the opponent plays that reply relative to its siblings, and must be above
 zero. Replies are listed

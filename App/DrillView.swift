@@ -64,7 +64,7 @@ struct DrillHost: View {
         played += finished.movesPlayed
         clean += finished.movesPlayed - finished.missedMoves
         carried = nil
-        if mode == .review, finished.missedMoves == 0, let node = finished.script.last {
+        if mode == .review, finished.missedMoves == 0, finished.missedIdeas == 0, let node = finished.script.last {
             carried = node.san + (progress.due(of: node).map { " · back \($0.fromNow)" } ?? "")
         }
         model = next(finished)
@@ -86,10 +86,10 @@ struct DrillHost: View {
                     Button("Keep learning: \(suggestion.name)") { router.path = [.opening(id: suggestion.id)] }
                         .buttonStyle(BoxButtonStyle(primary: true))
                         .keyboardShortcut(.defaultAction)
-                    Button("Back to openings") { dismiss() }
+                    Button("Done") { dismiss() }
                         .buttonStyle(BoxButtonStyle())
                 } else {
-                    Button("Back to openings") { dismiss() }
+                    Button("Done") { dismiss() }
                         .buttonStyle(BoxButtonStyle(primary: true))
                         .keyboardShortcut(.defaultAction)
                 }
@@ -130,7 +130,7 @@ struct DrillView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// How much of the line VoiceOver has heard about, so each announcement says only what's new.
     @State private var heard = 0
-    /// Show me sits where the last drill's Next was, so it ignores taps for a moment at first.
+    /// Hint sits where the last drill's Next was, so it ignores taps for a moment at first.
     @State private var armed = false
 
     private var opponent: String { model.opening.side.opponent.rawValue.capitalized }
@@ -140,7 +140,7 @@ struct DrillView: View {
     /// card and a button.
     private var autoAdvances: Bool {
         let paced = voiceOver || switchControl || typeSize.isAccessibilitySize
-        return mode == .review && model.phase == .finished && model.slippedMoves == 0 && (remaining ?? 0) > 0
+        return mode == .review && model.phase == .finished && model.isClean && (remaining ?? 0) > 0
             && !paced && scenePhase == .active
     }
 
@@ -153,6 +153,8 @@ struct DrillView: View {
                 answer: model.revealed?.move,
                 wrong: model.wrongTry,
                 threat: model.critique?.reply,
+                ideas: model.question?.picked == nil ? [] : model.question?.node.arrows ?? [],
+                hints: hintSquares,
                 onMove: model.phase == .yourMove ? { model.attempt($0) } : nil
             )
         } content: {
@@ -165,13 +167,18 @@ struct DrillView: View {
             if model.phase == .finished {
                 finishCard
             } else {
+                if let hint = model.hint { HintSteps(current: hint) }
                 StatusView(status: status)
             }
+            if let question = model.question { WhyChoices(question: question, onPick: model.answer) }
             // Up to two moves would only repeat the notes below.
             if model.path.count > 2 { MoveList(path: model.path) }
-            // Newest first, so the reply just played sits under the status.
-            ForEach(Array(model.path.enumerated().suffix(2).reversed()), id: \.element.id) { ply, node in
-                MoveNote(label: node.mover == model.opening.side ? "You played" : "They played", ply: ply, node: node, opening: model.opening.name)
+            // The notes give the reason, so they wait until it has been picked.
+            if model.question == nil || model.question?.picked != nil {
+                // Newest first, so the reply just played sits under the status.
+                ForEach(Array(model.path.enumerated().suffix(2).reversed()), id: \.element.id) { ply, node in
+                    MoveNote(label: node.mover == model.opening.side ? "You played" : "They played", ply: ply, node: node, opening: model.opening.name)
+                }
             }
             if mode == .spar, model.phase == .finished, let plan = model.path.last?.plan { PlanCard(plan: plan) }
         } actions: {
@@ -185,23 +192,31 @@ struct DrillView: View {
                     .buttonStyle(BoxButtonStyle(primary: true))
                     .keyboardShortcut(.defaultAction)
                     .shortcutHelp("\(nextLabel) (Return)")
+            } else if model.phase == .explaining {
+                Button("Continue") { model.resume() }
+                    .buttonStyle(BoxButtonStyle(primary: true))
+                    .disabled(model.question?.picked == nil)
+                    .keyboardShortcut(.defaultAction)
+                    .shortcutHelp("Continue (Return)")
             } else {
-                Button(model.revealed == nil ? "Show me" : "Shown") { if armed { model.reveal() } }
+                Button(hintLabel) { if armed { model.showHint() } }
                     .buttonStyle(BoxButtonStyle())
-                    // Not disabled while the opponent replies, so it doesn't flicker; reveal waits its turn.
+                    // Not disabled while the opponent replies, so it doesn't flicker; the hint waits its turn.
                     .disabled(model.revealed != nil)
                     .keyboardShortcut("h", modifiers: [])
-                    .shortcutHelp("Show me (H)")
+                    .shortcutHelp("\(hintLabel) (H)")
             }
         }
         .sensoryFeedback(.error, trigger: model.misses) { old, new in new > old }
         .sensoryFeedback(.impact(weight: .light), trigger: model.movesPlayed) { _, _ in model.lastClean }
-        .sensoryFeedback(.success, trigger: model.phase) { _, phase in phase == .finished && model.missedMoves == 0 }
+        .sensoryFeedback(.error, trigger: model.missedIdeas)
+        .sensoryFeedback(.success, trigger: model.phase) { _, phase in phase == .finished && model.missedMoves == 0 && model.missedIdeas == 0 }
         // On every off-line try, even the same move twice.
         .sensoryFeedback(.warning, trigger: model.updates) { _, _ in model.offLine != nil }
         .onChange(of: model.misses) { old, new in if new > old { Sound.wrong.play() } }
+        .onChange(of: model.missedIdeas) { Sound.wrong.play() }
         .onChange(of: model.phase) { _, phase in
-            guard phase == .finished, model.slippedMoves == 0 else { return }
+            guard phase == .finished, model.isClean else { return }
             (mode == .spar ? Sound.win : .correct).play()
         }
         .onAppear(perform: announce)
@@ -254,7 +269,25 @@ struct DrillView: View {
         }
         .padding(14)
         .background(Theme.card(model.opening.hue), in: .rect(cornerRadius: 12))
-        .overlay { if mode == .spar, model.slippedMoves == 0 { Burst(hue: model.opening.hue) } }
+        .overlay { if mode == .spar, model.isClean { Burst(hue: model.opening.hue) } }
+    }
+
+    private var hintLabel: String {
+        switch model.hint {
+        case nil: "Hint"
+        case .idea: "Another hint: which piece"
+        case .piece: "Show me the move"
+        case .move: "Shown"
+        }
+    }
+
+    private var hintSquares: Set<Square> {
+        guard let asked = model.asked else { return [] }
+        return switch model.hint {
+        case .idea: Set(asked.arrows.map(\.to))
+        case .piece: [asked.move.from]
+        case .move, nil: []
+        }
     }
 
     private var nextLabel: String {
@@ -300,12 +333,26 @@ struct DrillView: View {
                 return Status(
                     icon: "xmark.circle.fill",
                     title: "\(san) is not in this opening",
-                    detail: (model.critique.map { $0.text + " " } ?? "") + "Try again, or tap Show me.",
+                    detail: (model.critique.map { $0.text + " " } ?? "") + "Try again, or tap Hint.",
                     tone: .bad,
                     spokenTitle: "\(spokenMove(san)) is not in this opening"
                 )
+            } else if let hint = model.hint, let asked = model.asked {
+                let piece = model.position[asked.move.from]?.kind.name ?? "piece"
+                return hint == .idea
+                    ? Status(icon: "lightbulb.circle.fill", title: asked.arrows.isEmpty ? "The idea" : "Look at the yellow squares", detail: asked.hint)
+                    : Status(icon: "lightbulb.circle.fill", title: "Move the \(piece) on \(asked.move.from.name)", detail: asked.hint)
             } else {
                 return Status(icon: "arrow.forward.circle.fill", title: "Your move", detail: model.movesPlayed == 0 ? goal : nil)
+            }
+        case .explaining:
+            guard let question = model.question else { return Status(title: "") }
+            let move = moveNumber(ply: model.path.count - 1) + question.node.san
+            let spoken = spokenMove(question.node.san)
+            return switch question.picked {
+            case nil: Status(icon: "questionmark.circle.fill", title: "\(move) is right. Why?", tone: .good, spokenTitle: "\(spoken) is right. Why?")
+            case question.answer: Status(icon: "checkmark.circle.fill", title: "Yes, that's why", tone: .good)
+            default: Status(icon: "xmark.circle.fill", title: "Not quite", detail: "This one comes back in Review.", tone: .bad, spokenTitle: "Not quite. \(question.answer ?? "")")
             }
         case .finished:
             return finished
@@ -338,6 +385,10 @@ struct DrillView: View {
 
     private var finished: Status {
         let played = model.movesPlayed == 1 ? "1 move" : "\(model.movesPlayed) moves"
+        if model.missedMoves == 0, model.missedIdeas > 0 {
+            let detail = mode == .review ? "It comes round again before this review ends." : "It is now due in Review."
+            return Status(icon: "lightbulb.circle.fill", title: "Right moves, \(model.missedIdeas == 1 ? "one reason" : "\(model.missedIdeas) reasons") missed", detail: detail, tone: .attention)
+        }
         if model.missedMoves == 0 {
             switch mode {
             case .review:
@@ -375,5 +426,86 @@ struct DrillView: View {
         if model.phase == .finished { parts.append("Line finished.") }
         parts.append(status.spoken)
         AccessibilityNotification.Announcement(parts.joined(separator: " ")).post()
+    }
+}
+
+/// How far up the hint ladder the learner is.
+private struct HintSteps: View {
+    let current: DrillModel.Hint
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(DrillModel.Hint.allCases, id: \.self) { step in
+                let on = step == current
+                Text("\(step.rawValue + 1) \(step.name)")
+                    .font(.panelSmall.weight(on ? .bold : .regular))
+                    .foregroundStyle(on ? .black : Theme.dim)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+                    .background(on ? Theme.accent : Theme.surface, in: .rect(cornerRadius: 10))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Hint \(current.rawValue + 1) of \(DrillModel.Hint.allCases.count), \(current.name)")
+    }
+}
+
+private extension DrillModel.Hint {
+    var name: String {
+        switch self {
+        case .idea: "Idea"
+        case .piece: "Piece"
+        case .move: "Move"
+        }
+    }
+}
+
+/// The reasons to pick from. Once one is picked, the right one turns green.
+private struct WhyChoices: View {
+    let question: DrillModel.Question
+    let onPick: (String) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(Array(question.choices.enumerated()), id: \.element) { index, choice in
+                let color = color(of: choice)
+                Button { onPick(choice) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if let icon = icon(of: choice) { Image(systemName: icon).foregroundStyle(color) }
+                        Text(choice).fontWeight(icon(of: choice) == nil ? .regular : .semibold)
+                        Spacer(minLength: 0)
+                    }
+                    .font(.panel)
+                    .multilineTextAlignment(.leading)
+                    .padding(12)
+                    .frame(minHeight: 44)
+                    .background(color.opacity(0.16), in: .rect(cornerRadius: 12))
+                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(color) }
+                    .contentShape(.rect(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+                // Not disabled, which would dim the right answer.
+                .allowsHitTesting(question.picked == nil)
+                .hoverHighlight(question.picked == nil)
+                .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [])
+                .shortcutHelp("Press \(index + 1)")
+                .accessibilityValue(value(of: choice))
+            }
+        }
+    }
+
+    private func icon(of choice: String) -> String? {
+        guard let picked = question.picked else { return nil }
+        return choice == question.answer ? "checkmark" : choice == picked ? "xmark" : nil
+    }
+
+    private func color(of choice: String) -> Color {
+        guard let picked = question.picked else { return Color(white: 0.45) }
+        return choice == question.answer ? Theme.good : choice == picked ? Theme.bad : Color(white: 0.3)
+    }
+
+    private func value(of choice: String) -> String {
+        guard let picked = question.picked else { return "" }
+        return choice == question.answer ? "Right answer" : choice == picked ? "Your answer, wrong" : ""
     }
 }

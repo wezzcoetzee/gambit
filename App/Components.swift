@@ -285,8 +285,8 @@ struct ProgressBar: View {
     @Environment(ProgressStore.self) private var progress
 
     var body: some View {
-        let due = progress.count(.due, in: moves)
-        let settled = moves.filter { progress.isLearned($0) && progress.status(of: $0) != .due }.count
+        let due = progress.due(in: moves)
+        let settled = moves.filter { progress.isLearned($0) && !progress.isDue($0) }.count
         let complete = !moves.isEmpty && settled == moves.count
         GeometryReader { geometry in
             let unit = geometry.size.width / CGFloat(max(moves.count, 1))

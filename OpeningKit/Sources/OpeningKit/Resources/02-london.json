@@ -11,19 +11,30 @@
       "moves": [
         { "san": "d4", "why": "Takes the centre with a pawn the queen already protects." },
         { "san": "d5", "weight": 60, "why": "Black stops e4 and takes an equal share." },
-        { "san": "Bf4", "name": "London System", "why": "The bishop comes out before e3 shuts it in. This move defines the opening." },
+        { "san": "Bf4", "name": "London System", "why": "The bishop comes out before e3 shuts it in. This move defines the opening.",
+          "hint": "Bring out the piece that your next pawn move would shut in.", "arrows": "f4c7",
+          "quiz": { "answer": "The bishop gets out before e3 shuts it in", "wrong": ["It attacks the d5 pawn", "It defends the d4 pawn"] } },
         { "san": "Nf6", "weight": 60, "why": "Natural development." },
         { "san": "e3", "why": "Supports d4 and opens the light bishop." },
         { "san": "e6", "weight": 100, "why": "Black builds a solid centre." },
-        { "san": "Nf3", "why": "Controls e5, the square your whole setup is built around." },
+        { "san": "Nf3", "why": "Controls e5, the square your whole setup is built around.",
+          "hint": "Your setup is built around one central square. Cover it again.", "arrows": "f3e5",
+          "quiz": { "answer": "It adds control of e5, your key square", "wrong": ["It attacks the d5 pawn", "It stops Black from castling"] } },
         { "san": "c5", "weight": 100, "why": "Black challenges d4." },
-        { "san": "c3", "why": "Keeps the d4 point solid. If Black takes, you recapture with a pawn." },
+        { "san": "c3", "why": "Keeps the d4 point solid. If Black takes, you recapture with a pawn.",
+          "hint": "Black is pressing on your centre. Support it with a pawn.", "arrows": "c3d4",
+          "quiz": { "answer": "It keeps d4 solid", "wrong": ["It attacks the d5 pawn", "It clears c3 for your knight"] } },
         { "san": "Nc6", "weight": 100, "why": "More pressure on d4." },
-        { "san": "Nbd2", "why": "The knight belongs on d2 here because c3 is taken. It supports e4 later." },
+        { "san": "Nbd2", "why": "The knight belongs on d2 here because c3 is taken. It supports e4 later.",
+          "hint": "Your other knight's usual square is taken by a pawn. Find it another one.", "arrows": "d2e4" },
         { "san": "Bd6", "weight": 100, "why": "Black offers to trade off your best piece." },
-        { "san": "Bg3", "why": "Keep the tension. If Black takes, hxg3 opens the h-file for your rook." },
+        { "san": "Bg3", "why": "Keep the tension. If Black takes, hxg3 opens the h-file for your rook.",
+          "hint": "Black offers a trade. Allow it on a square that helps your rook.", "arrows": "h2g3",
+          "quiz": { "answer": "If Black takes, hxg3 opens the h-file for your rook", "wrong": ["It attacks the knight on c6", "It rules out a bishop trade"] } },
         { "san": "O-O", "weight": 100, "why": "Black castles." },
-        { "san": "Bd3", "why": "The bishop aims at h7, the target of your kingside play." }
+        { "san": "Bd3", "why": "The bishop aims at h7, the target of your kingside play.",
+          "hint": "Develop your last bishop so it points at Black's king.", "arrows": "d3h7",
+          "quiz": { "answer": "It aims at h7, next to Black's king", "wrong": ["It pins the knight on f6", "It defends the d4 pawn"] } }
       ],
       "plan": {
         "title": "The London pyramid",
@@ -42,7 +53,9 @@
         { "san": "Nc6", "weight": 100, "why": "More pressure on d4." },
         { "san": "c3", "why": "Solid, and it lets the queen reach b3." },
         { "san": "Qb6", "weight": 100, "trap": "The b2 pawn is attacked. Defending it passively with Qc1 gives Black the initiative.", "why": "The standard attempt to punish the early bishop move." },
-        { "san": "Qb3", "why": "Meet the queen with your queen. A trade on b3 opens the a-file for your rook." },
+        { "san": "Qb3", "why": "Meet the queen with your queen. A trade on b3 opens the a-file for your rook.",
+          "hint": "Your b-pawn is attacked. Meet a queen with a queen.", "arrows": "b3b6",
+          "quiz": { "answer": "It defends b2, and a trade opens the a-file for your rook", "wrong": ["It wins the queen", "It attacks the knight on c6"] } },
         { "san": "c4", "weight": 100, "why": "Black gains space with tempo on your queen." },
         { "san": "Qc2", "why": "Step back. The queen now supports the e4 break." }
       ],
@@ -63,7 +76,9 @@
         { "san": "e6", "weight": 100, "why": "Supports d5." },
         { "san": "Nc3", "why": "More pressure on d5." },
         { "san": "Nf6", "weight": 100, "why": "Defends d5 again." },
-        { "san": "Qb3", "why": "Hits b7, the pawn the bishop used to protect." }
+        { "san": "Qb3", "why": "Hits b7, the pawn the bishop used to protect.",
+          "hint": "Black's light bishop has left home. What did it stop defending?", "arrows": "b3b7",
+          "quiz": { "answer": "It hits b7, which the bishop no longer protects", "wrong": ["It attacks the bishop on f5", "It pins the knight on f6"] } }
       ],
       "plan": {
         "title": "Target b7",
@@ -84,9 +99,12 @@
         { "san": "Bg7", "weight": 100, "why": "The bishop takes the long diagonal." },
         { "san": "e3", "why": "A solid chain that blunts the g7 bishop." },
         { "san": "O-O", "weight": 100, "why": "Black castles." },
-        { "san": "Be2", "why": "On e2, not d3. Against this setup d3 runs into the e5 and e4 pawn pushes." },
+        { "san": "Be2", "why": "On e2, not d3. Against this setup d3 runs into the e5 and e4 pawn pushes.",
+          "hint": "Black wants to push pawns to e5 and e4. Keep this bishop out of their way." },
         { "san": "d6", "weight": 100, "why": "Prepares e5 or Nh5 to hunt your bishop." },
-        { "san": "h3", "why": "Makes a home on h2 so the bishop survives Nh5." }
+        { "san": "h3", "why": "Makes a home on h2 so the bishop survives Nh5.",
+          "hint": "Black may chase your dark bishop with a knight. Give it somewhere to hide.",
+          "quiz": { "answer": "It gives the dark bishop a home on h2", "wrong": ["It attacks the bishop on g7", "It defends the knight on f3"] } }
       ],
       "plan": {
         "title": "London against a fianchetto",

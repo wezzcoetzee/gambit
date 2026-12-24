@@ -7,7 +7,7 @@ import SwiftUI
 @Observable
 final class Router {
     enum Route: Hashable {
-        case review, rush
+        case review, rush, weakSpots
         case opening(id: String)
     }
 
@@ -38,6 +38,7 @@ struct HomeView: View {
                             rushTile
                         }
                         .fixedSize(horizontal: false, vertical: true)
+                        weakSpotRow
                     }
                     section("Play White", side: .white)
                     section("Play Black", side: .black)
@@ -59,6 +60,8 @@ struct HomeView: View {
                     ReviewView(openings: openings)
                 case .rush:
                     RushView(openings: openings)
+                case .weakSpots:
+                    WeakSpotsView(openings: openings)
                 case .opening(let id):
                     if let opening = openings.first(where: { $0.id == id }) { OpeningView(opening: opening) }
                 }
@@ -80,7 +83,7 @@ struct HomeView: View {
 
     // MARK: Today
 
-    private var due: Int { progress.count(.due, in: openings.flatMap(\.decisions)) }
+    private var due: Int { progress.due(in: openings.flatMap(\.decisions)) }
 
     /// What to learn next, and the streak it keeps going.
     private var today: some View {
@@ -165,6 +168,30 @@ struct HomeView: View {
         }
     }
 
+    @ViewBuilder
+    private var weakSpotRow: some View {
+        if let weakest = WeakSpot.ranked(in: openings, progress: progress).first {
+            NavigationLink(value: Router.Route.weakSpots) {
+                HStack(spacing: 14) {
+                    Image(systemName: "scope").font(.title2.weight(.semibold)).foregroundStyle(weakest.color).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("What to work on").font(.headline)
+                        Text("\(weakest.title) · \(weakest.percent)% right").font(.panelSmall).foregroundStyle(weakest.color)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim).accessibilityHidden(true)
+                }
+                .multilineTextAlignment(.leading)
+                .padding(14)
+                .background(Color(white: 0.11), in: .rect(cornerRadius: 16))
+                .contentShape(.rect(cornerRadius: 16))
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .hoverHighlight()
+        }
+    }
+
     private func tile(_ title: String, detail: String, icon: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: icon).font(.title2.weight(.semibold)).foregroundStyle(color).accessibilityHidden(true)
@@ -193,7 +220,7 @@ struct HomeView: View {
     private func card(_ opening: Opening) -> some View {
         let moves = opening.decisions
         let learned = progress.learned(in: moves)
-        let due = progress.count(.due, in: moves)
+        let due = progress.due(in: moves)
         let spoken = "\(opening.name), you play \(opening.side.rawValue.capitalized), \(learned) of \(moves.count) moves learned"
             + (due > 0 ? ", \(due) due" : "")
 

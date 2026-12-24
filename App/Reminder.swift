@@ -12,7 +12,7 @@ enum Reminder {
     /// Replaces any pending reminder: one a day on when moves are already due, otherwise one when
     /// the next move falls due, or none when nothing has been played.
     static func schedule(for progress: ProgressStore, moves: [MoveNode]) {
-        let due = progress.count(.due, in: moves)
+        let due = progress.due(in: moves)
         schedule(at: due > 0 ? .now.addingTimeInterval(20 * 3600) : progress.nextDue)
     }
 

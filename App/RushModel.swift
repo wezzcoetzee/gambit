@@ -78,7 +78,7 @@ final class RushModel {
         } else {
             // The move the learner has played before is the one that slipped.
             let known = question.answers.first { progress.status(of: $0) != .new }
-            if let known { progress.record(known, correct: false) }
+            if let known { progress.record(known, correct: false, tried: question.position.san(for: move)) }
             lives -= 1
             missed.append(question)
             feedback = .wrong(move)
