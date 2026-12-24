@@ -10,6 +10,12 @@ public struct Plan: Codable, Hashable, Sendable {
     public let ideas: [String]
 }
 
+/// Asks why a move is played, once the learner has found it.
+public struct Quiz: Codable, Hashable, Sendable {
+    public let answer: String
+    public let wrong: [String]
+}
+
 /// One move in an opening tree, with the position it leads to.
 public struct MoveNode: Identifiable, Hashable, Sendable {
     /// Opening id plus the moves played so far without check or annotation marks, stable across
@@ -24,6 +30,12 @@ public struct MoveNode: Identifiable, Hashable, Sendable {
     public let weight: Int
     public let trap: String?
     public let plan: Plan?
+    /// The idea behind the move, worded so it doesn't give the move away.
+    public let hint: String
+    /// What the move does, drawn on the position after it. Each arrow runs from one of the mover's
+    /// pieces to a square that piece attacks or defends.
+    public let arrows: [Move]
+    public let quiz: Quiz?
     /// The position after this move.
     public let position: Position
     public let children: [MoveNode]
@@ -99,11 +111,13 @@ public enum ContentError: Error, CustomStringConvertible {
     case unknownPrefix(opening: String, prefix: String)
     case duplicateMove(opening: String, san: String, prefix: String)
     case nonPositiveWeight(opening: String, line: String)
+    case wrongArrow(opening: String, line: String, arrow: String)
 
     public var description: String {
         switch self {
         case let .illegalMove(opening, line): "\(opening): illegal move at the end of \"\(line)\""
         case let .nonPositiveWeight(opening, line): "\(opening): weight must be above zero at the end of \"\(line)\""
+        case let .wrongArrow(opening, line, arrow): "\(opening): nothing reaches along the arrow \(arrow) after \"\(line)\""
         case let .unknownPrefix(opening, prefix): "\(opening): no earlier line reaches \"\(prefix)\""
         case let .duplicateMove(opening, san, prefix): "\(opening): \(san) is defined twice after \"\(prefix)\""
         }
@@ -136,6 +150,10 @@ private struct MoveSpec: Decodable {
     var name: String?
     var weight: Int?
     var trap: String?
+    var hint: String?
+    /// Squares in pairs, such as "c3b4 c3d4".
+    var arrows: String?
+    var quiz: Quiz?
 }
 
 private final class Draft {
@@ -189,6 +207,13 @@ extension Opening {
                 throw ContentError.nonPositiveWeight(opening: file.id, line: trail.joined(separator: " "))
             }
             let next = position.applying(move)
+            let arrows = try (draft.spec.arrows ?? "").split(separator: " ").map { arrow in
+                guard let from = Square(String(arrow.prefix(2))), let to = Square(String(arrow.dropFirst(2))),
+                      next[from]?.side == next.sideToMove.opponent, next.reaches(to, from: from)
+                else { throw ContentError.wrongArrow(opening: file.id, line: trail.joined(separator: " "), arrow: String(arrow)) }
+                return Move(from: from, to: to)
+            }
+            let castles = draft.key.hasPrefix("O-O")
             let children = try draft.children.map { try resolve($0, after: next, trail: trail) }
             return MoveNode(
                 id: "\(file.id):\(trail.joined(separator: " "))",
@@ -199,6 +224,9 @@ extension Opening {
                 weight: weight,
                 trap: draft.spec.trap,
                 plan: draft.plan,
+                hint: draft.spec.hint ?? (castles ? "Your king is still in the middle of the board." : draft.spec.why),
+                arrows: arrows,
+                quiz: draft.spec.quiz,
                 position: next,
                 // The opponent's commonest reply comes first. The learner's moves keep the file's order,
                 // which puts the recommended one first.

@@ -61,6 +61,7 @@ struct OpeningView: View {
                 lastMove: path.last?.move,
                 wrong: offBook?.move,
                 threat: offBook?.critique?.reply,
+                ideas: offBook == nil ? path.last?.arrows ?? [] : [],
                 book: options.map(\.move)
             ) { move in
                 if let node = options.first(where: { $0.move == move }) {
@@ -175,7 +176,7 @@ struct OpeningView: View {
     private var openingProgress: some View {
         let moves = opening.decisions
         let learned = progress.learned(in: moves)
-        let due = progress.count(.due, in: moves)
+        let due = progress.due(in: moves)
         return VStack(alignment: .leading, spacing: 6) {
             Text("\(learned) of \(moves.count) moves learned" + (due > 0 ? " · \(due) due" : ""))
                 .font(.panelSmall)
@@ -334,7 +335,7 @@ struct OpeningView: View {
     private func learnedLabel(below node: MoveNode) -> some View {
         let moves = node.decisions(for: opening.side)
         let learned = progress.learned(in: moves)
-        let due = progress.count(.due, in: moves)
+        let due = progress.due(in: moves)
         return ZStack(alignment: .trailing) {
             Color.clear.frame(width: learnedColumn, height: 1)
             if due > 0 {
@@ -354,7 +355,7 @@ struct OpeningView: View {
         if let name = node.name { parts.append(name) }
         if !yourTurn, options.count > 1 { parts.append("played \(share(of: node)) percent of the time") }
         if !moves.isEmpty { parts.append("\(progress.learned(in: moves)) of \(moves.count) of your moves learned") }
-        let due = progress.count(.due, in: moves)
+        let due = progress.due(in: moves)
         if due > 0 { parts.append("\(due) due") }
         return parts.joined(separator: ", ")
     }

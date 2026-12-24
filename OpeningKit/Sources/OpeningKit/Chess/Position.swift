@@ -119,6 +119,29 @@ public struct Position: Hashable, Sendable {
         return Self.diagonalSteps.contains { holds(firstPiece(from: square, step: $0), .bishop, .queen) }
     }
 
+    /// Whether the piece on `from` attacks `to`, or defends it when its own side stands there.
+    func reaches(_ to: Square, from: Square) -> Bool {
+        guard let piece = self[from], from != to else { return false }
+        let files = to.file - from.file, ranks = to.rank - from.rank
+        func slides(_ steps: [(Int, Int)]) -> Bool {
+            steps.contains { step in
+                var current = from.offset(step.0, step.1)
+                while let square = current, square != to, board[square.index] == 0 {
+                    current = square.offset(step.0, step.1)
+                }
+                return current == to
+            }
+        }
+        return switch piece.kind {
+        case .pawn: abs(files) == 1 && ranks == (piece.side == .white ? 1 : -1)
+        case .knight: abs(files * ranks) == 2
+        case .king: max(abs(files), abs(ranks)) == 1
+        case .bishop: slides(Self.diagonalSteps)
+        case .rook: slides(Self.straightSteps)
+        case .queen: slides(Self.kingSteps)
+        }
+    }
+
     private func firstPiece(from square: Square, step: (Int, Int)) -> Square? {
         var current = square.offset(step.0, step.1)
         while let candidate = current, board[candidate.index] == 0 {

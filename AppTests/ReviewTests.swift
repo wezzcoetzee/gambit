@@ -30,6 +30,8 @@ struct ReviewTests {
         #expect(drill.misses == 0)
 
         drill.attempt(due.move)
+        drill.answer(try #require(due.quiz?.answer))
+        drill.resume()
         #expect(drill.phase == .finished)
         #expect(drill.missedMoves == 0)
         #expect(progress.status(of: due) == .learned)
@@ -68,8 +70,82 @@ struct ReviewTests {
         #expect(progress.isLearned(first))
     }
 
-    /// Waits for the scripted opponent to reply.
+    /// A wrong reason is due at once, even though the move itself was right, and the opponent waits
+    /// until it has been answered.
+    @Test func aWrongReasonComesBackInReview() throws {
+        let italian = try #require(try Library.load().first { $0.id == "italian" })
+        let line = try #require(italian.path(to: "italian:e4 e5 Nf3"))
+        let node = try #require(line.last)
+        let defaults = try #require(UserDefaults(suiteName: "OpeningsReasons"))
+        defaults.removePersistentDomain(forName: "OpeningsReasons")
+        let progress = ProgressStore(defaults: defaults)
+        func drill(gradesOnlyDue: Bool) -> DrillModel {
+            DrillModel(opening: italian, script: line, startingAfter: 2, endsWithScript: true, gradesOnlyDue: gradesOnlyDue, progress: progress)
+        }
+
+        let first = drill(gradesOnlyDue: false)
+        first.attempt(node.move)
+        #expect(first.phase == .explaining)
+        first.resume()
+        #expect(first.phase == .explaining)
+        first.answer(try #require(node.quiz?.wrong.first))
+        first.resume()
+        #expect(first.phase == .finished)
+        #expect(first.missedMoves == 0)
+        #expect(progress.status(of: node) == .learned)
+        #expect(progress.isDue(node))
+
+        let review = drill(gradesOnlyDue: true)
+        review.attempt(node.move)
+        review.answer(try #require(node.quiz?.answer))
+        #expect(!progress.isDue(node))
+    }
+
+    /// The idea is free. Naming the piece is help, so the move counts as missed.
+    @Test(arguments: [(1, 0), (2, 1), (3, 1)])
+    func onlyHintsPastTheIdeaCountAsAMiss(hints: Int, missed: Int) throws {
+        let italian = try #require(try Library.load().first { $0.id == "italian" })
+        let first = try #require(italian.roots.first)
+        let defaults = try #require(UserDefaults(suiteName: "OpeningsHints\(hints)"))
+        defaults.removePersistentDomain(forName: "OpeningsHints\(hints)")
+        let drill = DrillModel(opening: italian, script: [first], endsWithScript: true, progress: ProgressStore(defaults: defaults))
+        for _ in 0..<hints { drill.showHint() }
+        #expect((drill.revealed != nil) == (hints == 3))
+        drill.attempt(first.move)
+        #expect(drill.missedMoves == missed)
+    }
+
+    @Test func weakSpotsRankTheWorstLineFirstAndRecoverWithPractice() throws {
+        let italian = try #require(try Library.load().first { $0.id == "italian" })
+        let knights = try #require(italian.path(to: "italian:e4 e5 Nf3 Nc6 Bc4 Nf6 d3")?.last)
+        let opener = try #require(italian.roots.first)
+        let defaults = try #require(UserDefaults(suiteName: "OpeningsWeak"))
+        defaults.removePersistentDomain(forName: "OpeningsWeak")
+        let progress = ProgressStore(defaults: defaults)
+
+        for _ in 0..<2 { progress.record(opener, correct: true) }
+        progress.record(knights, correct: false, tried: "Nxe5")
+        #expect(WeakSpot.ranked(in: [italian], progress: progress).isEmpty)
+
+        progress.record(opener, correct: true)
+        for _ in 0..<2 { progress.record(knights, correct: true) }
+        let spots = WeakSpot.ranked(in: [italian], progress: ProgressStore(defaults: defaults))
+        #expect(spots.map(\.percent) == [67, 100])
+        #expect(spots.first?.worst == knights)
+        #expect(spots.first?.title == "Two Knights, 4.d3")
+        #expect(progress.slip(on: knights) == "Nxe5")
+
+        for _ in 0..<8 { progress.record(knights, correct: true) }
+        #expect(WeakSpot.ranked(in: [italian], progress: progress).allSatisfy { $0.percent == 100 })
+        #expect(progress.slip(on: knights) == nil)
+    }
+
+    /// Waits for the scripted opponent to reply, giving the right reason when asked for one.
     private func yourMove(in drill: DrillModel) async throws {
+        if let answer = drill.question?.answer {
+            drill.answer(answer)
+            drill.resume()
+        }
         for _ in 0..<100 where drill.phase != .yourMove {
             try await Task.sleep(for: .milliseconds(10))
         }

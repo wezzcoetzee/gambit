@@ -91,6 +91,38 @@ final class StoreShots: XCTestCase {
         shot("09-rush")
     }
 
+    func test9Hint() {
+        launch(.mixed)
+        open("Italian")
+        play("e2e4 e7e5 g1f3 b8c6 f1c4 f8c5")
+        button("Spar")
+        wait(1.2)
+        button("Hint")
+        wait(0.6)
+        shot("10-hint")
+    }
+
+    func test10Why() {
+        launch(.mixed)
+        open("Italian")
+        play("e2e4 e7e5 g1f3 b8c6 f1c4 f8c5")
+        button("Spar")
+        wait(1.2)
+        play("c2c3")
+        wait(0.6)
+        button("It prepares d4")
+        shot("11-why")
+    }
+
+    func test11WeakSpots() {
+        launch(.mixed)
+        button("What to work on")
+        wait(1)
+        shot("12-weak-spots")
+        button("Practise my weakest line")
+        button("Hint")
+    }
+
     // MARK: Helpers
 
     func launch(_ seed: Seed) {
@@ -98,7 +130,8 @@ final class StoreShots: XCTestCase {
         app = XCUIApplication()
         // Seeded progress, and every opening starts at the start position in Learn.
         app.launchArguments = [
-            "-cards", plist(cards(seed)), "-learnLine", "{}", "-rushBest", "14",
+            "-cards", plist(cards(seed)), "-recentAnswers", plist(answers(seed)),
+            "-slips", "{\"italian:e4 e5 Nf3 Nc6 Bc4 Nf6 d3\"=Nxe5;}", "-learnLine", "{}", "-rushBest", "14",
             "-wins", "{italian=(casual,club);qgd=(casual,club,strong);london=(casual);}",
             "-activeDays", "(" + recentDays(5).joined(separator: ",") + ")",
         ]
@@ -171,6 +204,10 @@ final class StoreShots: XCTestCase {
         var cards: [String: [String: Double]] = [:]
         func card(_ node: MoveNode, streak: Int, days: Double) {
             cards[node.id] = ["streak": Double(streak), "due": now + days * day]
+            // Reasons already known, so only the hint and why shots stop to ask one.
+            if node.quiz != nil, node.id != "italian:e4 e5 Nf3 Nc6 Bc4 Bc5 c3" {
+                cards["idea:\(node.id)"] = ["streak": Double(streak), "due": now + max(days, 3) * day]
+            }
         }
         for opening in openings {
             let moves = opening.decisions
@@ -192,6 +229,19 @@ final class StoreShots: XCTestCase {
         return cards
     }
 
+    /// Recent answers that leave some lines weak and others solid.
+    func answers(_ seed: Seed) -> [String: [Bool]] {
+        guard seed == .mixed else { return [:] }
+        return [
+            "italian:e4": [true, true, true, true],
+            "italian:e4 e5 Nf3 Nc6 Bc4 Nf6 d3": [false, true, false, false, true],
+            "london:d4": [true, true, true],
+            "london:d4 d5 Bf4": [true, true, false, true],
+            "caro-kann:e4 c6": [true, true, true, true, true],
+            "caro-kann:e4 c6 d4 d5": [true, true, true, false],
+        ]
+    }
+
     /// The last `count` days, today included, as the app stores them.
     func recentDays(_ count: Int) -> [String] {
         let format = DateFormatter()
@@ -201,8 +251,8 @@ final class StoreShots: XCTestCase {
     }
 
     /// An old-style plist data literal, which UserDefaults reads from the launch arguments.
-    func plist(_ cards: [String: [String: Double]]) -> String {
-        let data = (try? JSONSerialization.data(withJSONObject: cards)) ?? Data("{}".utf8)
+    func plist(_ values: [String: Any]) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: values)) ?? Data("{}".utf8)
         return "<" + data.map { String(format: "%02x", $0) }.joined() + ">"
     }
 }

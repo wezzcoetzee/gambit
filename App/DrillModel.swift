@@ -12,7 +12,20 @@ import OpeningKit
 @Observable
 final class DrillModel {
     enum Phase {
-        case opponentToMove, yourMove, finished
+        case opponentToMove, yourMove, explaining, finished
+    }
+
+    /// Help on the move being asked, from least to most.
+    enum Hint: Int, CaseIterable {
+        case idea, piece, move
+    }
+
+    struct Question {
+        let node: MoveNode
+        let choices: [String]
+        var picked: String?
+
+        var answer: String? { node.quiz?.answer }
     }
 
     let opening: Opening
@@ -41,12 +54,19 @@ final class DrillModel {
     private(set) var firstSlip: Int?
     /// The learner's moves that became learned during this drill.
     private(set) var newlyLearned = 0
-    /// Show me was asked for while the opponent was replying; it applies once it's the learner's turn.
-    private var revealWhenReady = false
+    /// Reasons picked wrongly in this drill.
+    private(set) var missedIdeas = 0
+    /// Why the move just played is right, asked before the opponent replies.
+    private(set) var question: Question?
+    private(set) var hint: Hint?
+    /// A hint was asked for while the opponent was replying; it applies once it's the learner's turn.
+    private var hintWhenReady = false
+    /// The learner's first wrong try on the move being asked.
+    private var firstTry: String?
     /// Whether the learner's latest accepted move was right first time.
     private(set) var lastClean = false
-    /// The answer, once the learner asks for it or misses twice.
-    private(set) var revealed: MoveNode?
+    /// The answer, once the learner has used every hint or missed twice.
+    var revealed: MoveNode? { hint == .move ? asked : nil }
     /// The learner's last try is in the opening, but review is following a different line.
     private(set) var offLine: Move?
     /// The learner's last wrong move, until they try again or move on.
@@ -57,6 +77,12 @@ final class DrillModel {
     /// Goes up on every change the learner should hear about, so the same message twice in a row
     /// is still announced.
     private(set) var updates = 0
+
+    /// Nothing slipped, neither a move nor a reason.
+    var isClean: Bool { slippedMoves == 0 && missedIdeas == 0 }
+
+    /// The move that hints lead to.
+    var asked: MoveNode? { phase == .yourMove ? scripted ?? options.first : nil }
 
     var position: Position { path.last?.position ?? .start }
 
@@ -93,7 +119,7 @@ final class DrillModel {
         self.script = script
         self.start = start
         self.endsWithScript = endsWithScript
-        graded = gradesOnlyDue ? Set(script.dropFirst(start).filter { progress.status(of: $0) == .due }.map(\.id)) : nil
+        graded = gradesOnlyDue ? Set(script.dropFirst(start).filter(progress.isDue).map(\.id)) : nil
         self.progress = progress
         self.opponentDelay = opponentDelay
         path = Array(script.prefix(start))
@@ -104,11 +130,17 @@ final class DrillModel {
         guard phase == .yourMove else { return }
         clearTry()
         if let node = expected.first(where: { $0.move == move }) {
-            let clean = misses == 0 && revealed == nil
+            // The idea still leaves the learner to find the move, so it is free.
+            let clean = misses == 0 && (hint == nil || hint == .idea)
+            let asksWhy = switch progress.ideaStatus(of: node) {
+            case .due: true
+            case .new: clean && hint == nil
+            case .learned, nil: false
+            }
             let counts = graded?.contains(node.id) ?? true
             if counts {
                 let wasLearned = progress.isLearned(node)
-                progress.record(node, correct: clean)
+                progress.record(node, correct: clean, tried: firstTry)
                 if !wasLearned, progress.isLearned(node) { newlyLearned += 1 }
             }
             movesPlayed += 1
@@ -118,12 +150,13 @@ final class DrillModel {
                 if firstSlip == nil { firstSlip = path.count }
             }
             if !clean, counts { missedMoves += 1 }
-            play(node)
+            play(node, thenAsk: asksWhy)
         } else if options.contains(where: { $0.move == move }) {
             // Not a mistake: the learner can't tell which branch is being reviewed.
             offLine = move
         } else {
             misses += 1
+            if firstTry == nil { firstTry = position.san(for: move) }
             if misses >= 2 { reveal() }
             // After reveal, so the ✕ stays beside the answer and the status can name the move.
             wrongTry = move
@@ -144,24 +177,57 @@ final class DrillModel {
         offLine = nil
     }
 
-    func reveal() {
+    /// One step more help: the idea, then the piece, then the move.
+    func showHint() {
         if phase == .opponentToMove {
-            revealWhenReady = true
+            hintWhenReady = true
             return
         }
-        guard phase == .yourMove, revealed == nil else { return }
-        // The answer replaces the wrong try on the board.
+        guard phase == .yourMove, let next = Hint(rawValue: (hint?.rawValue ?? -1) + 1) else { return }
+        show(next)
+    }
+
+    func reveal() {
+        guard phase == .yourMove, hint != .move else { return }
+        show(.move)
+    }
+
+    private func show(_ next: Hint) {
+        // The hint replaces the wrong try on the board.
         clearTry()
-        revealed = scripted ?? options.first
+        hint = next
         updates += 1
     }
 
-    private func play(_ node: MoveNode) {
+    func answer(_ choice: String) {
+        guard let question, question.picked == nil else { return }
+        self.question?.picked = choice
+        let correct = choice == question.answer
+        progress.recordIdea(question.node, correct: correct)
+        if !correct { missedIdeas += 1 }
+        updates += 1
+    }
+
+    /// Carries on once the reason has been picked.
+    func resume() {
+        guard question?.picked != nil else { return }
+        question = nil
+        advance()
+        updates += 1
+    }
+
+    private func play(_ node: MoveNode, thenAsk asksWhy: Bool = false) {
         path.append(node)
         misses = 0
-        revealed = nil
+        hint = nil
+        firstTry = nil
         clearTry()
-        advance()
+        if asksWhy, let quiz = node.quiz {
+            question = Question(node: node, choices: (quiz.wrong + [quiz.answer]).shuffled())
+            phase = .explaining
+        } else {
+            advance()
+        }
         updates += 1
     }
 
@@ -170,9 +236,9 @@ final class DrillModel {
             phase = .finished
         } else if position.sideToMove == opening.side {
             phase = .yourMove
-            if revealWhenReady {
-                revealWhenReady = false
-                reveal()
+            if hintWhenReady {
+                hintWhenReady = false
+                showHint()
             }
         } else {
             phase = .opponentToMove

@@ -98,3 +98,22 @@ func moveGenerationMatchesPublishedCounts(fen: String, depth: Int, expected: Int
     #expect(results[0].reply.map { position.applying(moves[0]).san(for: $0) } == "Nxe5")
     #expect(results[0].score < results[1].score - 150)
 }
+
+@Test func hintsDoNotGiveTheMoveAway() throws {
+    for node in try Library.load().flatMap(\.decisions) {
+        #expect(!node.hint.contains(node.move.to.name) && !node.hint.contains(Position.bare(node.san)), "\(node.id): \(node.hint)")
+    }
+}
+
+/// A wrong reason must really be wrong: the moved piece can't reach what it claims to attack or defend.
+@Test func wrongReasonsAreFalse() throws {
+    for node in try Library.load().flatMap(\.decisions) {
+        guard let quiz = node.quiz else { continue }
+        #expect(quiz.wrong.count == 2 && Set(quiz.wrong + [quiz.answer]).count == 3, "\(node.id)")
+        for reason in quiz.wrong where reason.contains("attacks the") || reason.contains("defends the") {
+            guard let square = reason.split(separator: " ").compactMap({ Square(String($0)) }).first else { continue }
+            #expect(node.position[square] != nil, "\(node.id): nothing on \(square.name)")
+            #expect(!node.position.reaches(square, from: node.move.to), "\(node.id): \(reason)")
+        }
+    }
+}

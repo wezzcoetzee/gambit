@@ -13,7 +13,7 @@ struct ReviewView: View {
     @State private var asked: Set<String> = []
 
     var body: some View {
-        let due = progress.count(.due, in: openings.flatMap(\.decisions))
+        let due = progress.due(in: openings.flatMap(\.decisions))
         DrillHost(mode: .review, remaining: due, suggestion: progress.suggestion(in: openings)) { _ in
             drill(skippingAsked: true) ?? drill(skippingAsked: false)
         }
@@ -21,7 +21,7 @@ struct ReviewView: View {
 
     private func drill(skippingAsked: Bool) -> DrillModel? {
         for opening in openings {
-            for node in opening.decisions where progress.status(of: node) == .due {
+            for node in opening.decisions where progress.isDue(node) {
                 if skippingAsked, asked.contains(node.id) { continue }
                 guard let line = opening.path(to: node.id) else { continue }
                 // The due move is last; three plies back is the learner's previous move.

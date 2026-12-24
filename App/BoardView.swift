@@ -8,7 +8,7 @@ import SwiftUI
 /// for the selected piece, green with a dark border for a revealed answer, red with a ✕ for a
 /// wrong try, and slate dots for where a move can go. Markers are solid colours, one per square
 /// shade, so they read the same on both. Arrows show a revealed answer (green) and the reply that
-/// punishes a wrong try (red). Pieces slide to their squares when the position changes.
+/// punishes a wrong try (red), or what the last move does (green). Bright yellow squares are a hint. Pieces slide to their squares when the position changes.
 struct BoardView: View {
     let position: Position
     /// The colour shown at the bottom.
@@ -18,6 +18,10 @@ struct BoardView: View {
     var wrong: Move?
     /// The opponent's reply that punishes `wrong`.
     var threat: Move?
+    /// What the last move does, as arrows.
+    var ideas: [Move] = []
+    /// Squares a hint points at.
+    var hints: Set<Square> = []
     /// The moves the opening continues with. When set, only these get dots (none at the end of a
     /// line), and tapping a dotted square plays the move to it without selecting the piece first.
     /// When nil, a selected piece shows all its legal moves.
@@ -158,6 +162,7 @@ struct BoardView: View {
 
     private func arrows(size: CGFloat) -> some View {
         ZStack {
+            ForEach(ideas, id: \.self) { arrow($0, color: Marker.answerArrow, size: size) }
             if let answer { arrow(answer, color: Marker.answerArrow, size: size) }
             if let threat { arrow(threat, color: Marker.threatArrow, size: size) }
         }
@@ -244,6 +249,7 @@ struct BoardView: View {
         let marker: Marker? =
             if answer?.from == square || answer?.to == square { .answer }
             else if selected == square { .selected }
+            else if hints.contains(square) { .hint }
             else if wrong?.from == square || wrong?.to == square { .wrong }
             else if lastMove?.from == square || lastMove?.to == square { .lastMove }
             else { nil }
@@ -282,6 +288,7 @@ struct BoardView: View {
         if selected == square { state.append("selected") }
         if answer?.from == square { state.append("answer, move from here") }
         if answer?.to == square { state.append("answer, move here") }
+        if hints.contains(square) { state.append("hint") }
         if wrong?.from == square { state.append("wrong try, from here") }
         if wrong?.to == square { state.append("wrong try") }
         if lastMove?.from == square { state.append("last move, from here") }
@@ -317,6 +324,7 @@ private struct Marker {
     static let lastMove = Marker(light: Color(red: 0.89, green: 0.84, blue: 0.62), dark: Color(red: 0.76, green: 0.65, blue: 0.33))
     /// Brighter than the last move on dark squares, where the two would otherwise match.
     static let selected = Marker(light: Color(red: 0.96, green: 0.80, blue: 0.40), dark: Color(red: 0.93, green: 0.75, blue: 0.30))
+    static let hint = Marker(light: Color(red: 1, green: 0.88, blue: 0.22), dark: Color(red: 0.98, green: 0.80, blue: 0.10))
     static let wrong = Marker(light: Color(red: 0.93, green: 0.62, blue: 0.60), dark: Color(red: 0.80, green: 0.44, blue: 0.43))
     static let answer = Marker(light: Color(red: 0.64, green: 0.86, blue: 0.62), dark: Color(red: 0.42, green: 0.68, blue: 0.45))
     /// Dark enough to stand out against both square shades and the green fill.
@@ -443,7 +451,7 @@ private struct PieceGlyph: View {
     }
 }
 
-private extension PieceKind {
+extension PieceKind {
     /// The solid chess symbol, forced to text style so it takes the foreground colour.
     var glyph: String {
         let scalar: UInt32 = switch self {

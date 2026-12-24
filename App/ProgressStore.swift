@@ -2,7 +2,8 @@ import Foundation
 import Observation
 import OpeningKit
 
-/// Review cards for every move the learner has attempted, with their streak, wins and best Rush.
+/// Review cards for every move and idea the learner has attempted, with how recent answers went,
+/// their streak, wins and best Rush.
 /// Saved on the device.
 @MainActor
 @Observable
@@ -15,6 +16,10 @@ final class ProgressStore {
     private static let daysKey = "activeDays"
     private static let winsKey = "wins"
     private static let rushKey = "rushBest"
+    private static let recentKey = "recentAnswers"
+    private static let slipsKey = "slips"
+    /// How many answers per move count towards accuracy. Few, so practice soon shows.
+    private static let remembered = 8
 
     private var cards: [String: Card]
     /// Days with at least one move played, as "2026-12-23" in the learner's own calendar.
@@ -22,6 +27,10 @@ final class ProgressStore {
     /// Opening id to the engine strengths beaten from it.
     private var wins: [String: [String]]
     private(set) var rushBest: Int
+    /// The latest answers for each move and idea, oldest first.
+    private var recent: [String: [Bool]]
+    /// The wrong move last played instead of each move.
+    private var slips: [String: String]
     /// The time statuses are judged against. It moves forward when a card falls due, so views
     /// that show statuses redraw while the app stays open.
     private var now = Date.now
@@ -34,13 +43,27 @@ final class ProgressStore {
         activeDays = Set(defaults.stringArray(forKey: Self.daysKey) ?? [])
         wins = defaults.dictionary(forKey: Self.winsKey) as? [String: [String]] ?? [:]
         rushBest = defaults.integer(forKey: Self.rushKey)
+        recent = defaults.data(forKey: Self.recentKey).flatMap { try? JSONDecoder().decode([String: [Bool]].self, from: $0) } ?? [:]
+        slips = defaults.dictionary(forKey: Self.slipsKey) as? [String: String] ?? [:]
         refresh()
     }
 
-    func status(of node: MoveNode) -> Status {
-        guard let card = cards[node.id] else { return .new }
+    func status(of node: MoveNode) -> Status { status(node.id) }
+
+    /// How well the learner knows why `node` is played. Nil when the opening doesn't ask.
+    func ideaStatus(of node: MoveNode) -> Status? { node.quiz == nil ? nil : status(Self.idea(node)) }
+
+    /// The move or the idea behind it is up for review.
+    func isDue(_ node: MoveNode) -> Bool { status(of: node) == .due || ideaStatus(of: node) == .due }
+
+    func due(in moves: [MoveNode]) -> Int { moves.filter(isDue).count }
+
+    private func status(_ key: String) -> Status {
+        guard let card = cards[key] else { return .new }
         return card.due <= now ? .due : .learned
     }
+
+    private static func idea(_ node: MoveNode) -> String { "idea:\(node.id)" }
 
     func count(_ status: Status, in moves: [MoveNode]) -> Int {
         moves.filter { self.status(of: $0) == status }.count
@@ -52,8 +75,22 @@ final class ProgressStore {
 
     func learned(in moves: [MoveNode]) -> Int { moves.filter(isLearned).count }
 
-    /// When a move the learner has played comes up for review next.
-    func due(of node: MoveNode) -> Date? { cards[node.id]?.due }
+    /// When a move the learner has played, or its idea, comes up for review next.
+    func due(of node: MoveNode) -> Date? {
+        [cards[node.id], node.quiz == nil ? nil : cards[Self.idea(node)]].compactMap { $0?.due }.min()
+    }
+
+    /// The latest answers on `node`, counting the move and its idea alike.
+    func recentAnswers(on node: MoveNode) -> [Bool] {
+        (recent[node.id] ?? []) + (node.quiz == nil ? [] : recent[Self.idea(node)] ?? [])
+    }
+
+    func ideaSlipped(on node: MoveNode) -> Bool { recent[Self.idea(node)]?.contains(false) ?? false }
+
+    /// The wrong move last played instead of `node`, while that miss still counts.
+    func slip(on node: MoveNode) -> String? {
+        recent[node.id]?.contains(false) == true ? slips[node.id] : nil
+    }
 
     /// True until the learner has played a move in Spar or Review.
     var isFresh: Bool { cards.isEmpty }
@@ -67,8 +104,23 @@ final class ProgressStore {
         return open.first { learned(in: $0.decisions) > 0 } ?? open.first
     }
 
-    func record(_ node: MoveNode, correct: Bool, at date: Date = .now) {
-        cards[node.id] = Scheduler.grade(cards[node.id], correct: correct, now: date)
+    /// `tried` is the wrong move played first, when there was one.
+    func record(_ node: MoveNode, correct: Bool, tried: String? = nil, at date: Date = .now) {
+        if let tried {
+            slips[node.id] = tried
+            defaults.set(slips, forKey: Self.slipsKey)
+        }
+        record(node.id, correct: correct, at: date)
+    }
+
+    func recordIdea(_ node: MoveNode, correct: Bool, at date: Date = .now) {
+        record(Self.idea(node), correct: correct, at: date)
+    }
+
+    private func record(_ key: String, correct: Bool, at date: Date) {
+        cards[key] = Scheduler.grade(cards[key], correct: correct, now: date)
+        recent[key] = ((recent[key] ?? []) + [correct]).suffix(Self.remembered)
+        defaults.set(try? JSONEncoder().encode(recent), forKey: Self.recentKey)
         defaults.set(try? JSONEncoder().encode(cards), forKey: Self.storageKey)
         if activeDays.insert(Self.day(date)).inserted {
             defaults.set(activeDays.sorted(), forKey: Self.daysKey)
