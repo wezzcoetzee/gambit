@@ -87,6 +87,8 @@ the rounded macOS icon at every size. Run it again after changing the drawing.
 
 ## Layout
 
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how these fit together.
+
 | Path | What |
 |---|---|
 | `OpeningKit/Sources/OpeningKit/Chess` | Board, legal move generation, algebraic notation |
