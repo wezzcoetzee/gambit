@@ -2,7 +2,7 @@ import OpeningKit
 import SwiftUI
 
 @main
-struct OpeningsApp: App {
+struct GambitApp: App {
     @State private var progress = ProgressStore()
     @Environment(\.scenePhase) private var scenePhase
     private let library = Result { try Library.load() }
@@ -15,7 +15,7 @@ struct OpeningsApp: App {
                     HomeView(openings: openings)
                 case .failure(let error):
                     ContentUnavailableView {
-                        Label("Openings could not load", systemImage: "exclamationmark.triangle")
+                        Label("Gambit could not load", systemImage: "exclamationmark.triangle")
                     } description: {
                         Text("The bundled openings are damaged. Reinstalling the app should fix it.")
                         Text(String(describing: error)).font(.footnote).foregroundStyle(Theme.dim)
