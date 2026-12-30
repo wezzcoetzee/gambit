@@ -130,9 +130,11 @@ Three optional fields teach the idea behind one of the learner's moves:
 }
 ```
 
-`hint` replaces `why` as the first hint and must not name the move or its square. Each arrow starts
-at one of the mover's pieces and ends on a square it attacks or defends once the move is played. The
-tests also fail if a `wrong` reason that says "attacks the" or "defends the" is true.
+`hint` replaces `why` as the first hint. The first hint must not name the move or its square, so
+without a `hint` that applies to the `why` of every learner's move (castling gets a stock hint). Each
+arrow starts at one of the mover's pieces and ends on a square it attacks or defends once the move is
+played. A `quiz` needs two different `wrong` reasons, and the tests also fail if one that says
+"attacks the" or "defends the" is true.
 
 `weight` is how often the opponent plays that reply relative to its siblings, and must be above
 zero. Replies are listed
