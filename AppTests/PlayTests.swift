@@ -1,7 +1,7 @@
 import Foundation
 import OpeningKit
 import Testing
-@testable import Openings
+@testable import Gambit
 
 @MainActor
 struct PlayTests {
@@ -19,7 +19,7 @@ struct PlayTests {
     }
 
     @Test func aStreakSurvivesTodayStillToComeAndBreaksOnAGap() throws {
-        let progress = try store("OpeningsStreak")
+        let progress = try store("GambitStreak")
         let move = try #require(italian().roots.first)
         let today = Date(timeIntervalSince1970: 1_790_000_000)
         func day(_ offset: Int) throws -> Date { try #require(Calendar.current.date(byAdding: .day, value: offset, to: today)) }
@@ -44,7 +44,7 @@ struct PlayTests {
     @Test func theCoachCatchesABlunderAndTakingItBackUndoesIt() async throws {
         let opening = try italian()
         let line = try #require(opening.path(to: "italian:e4 e5 Nf3 Nc6 Bc4 Nf6"))
-        let game = GameModel(opening: opening, line: line, strength: .casual, progress: try store("OpeningsGame"))
+        let game = GameModel(opening: opening, line: line, strength: .casual, progress: try store("GambitGame"))
         let before = game.position
 
         game.attempt(try #require(before.move(san: "Nxe5")))
@@ -64,7 +64,7 @@ struct PlayTests {
 
     @Test func rushEndsAfterThreeMissesAndMakesThemDue() async throws {
         let opening = try italian()
-        let progress = try store("OpeningsRush")
+        let progress = try store("GambitRush")
         #expect(RushModel.pool(from: [opening], progress: progress).isEmpty)
         for node in opening.decisions.prefix(6) { progress.record(node, correct: true) }
 

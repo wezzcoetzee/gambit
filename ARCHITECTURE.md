@@ -1,6 +1,6 @@
 # Architecture
 
-Openings is a chess opening trainer for iPhone, iPad and Mac. One SwiftUI app sits on a local Swift package, `OpeningKit`, which holds the chess rules, the engine, the opening content and the review schedule. There is no server: content ships in the app and progress is saved on the device.
+Gambit is a chess opening trainer for iPhone, iPad and Mac. One SwiftUI app sits on a local Swift package, `OpeningKit`, which holds the chess rules, the engine, the opening content and the review schedule. There is no server: content ships in the app and progress is saved on the device.
 
 [README.md](README.md) covers the features, how to run and test it, the build scripts, and the format of an opening file.
 
@@ -45,7 +45,7 @@ flowchart LR
 
 | Part | Job | Where |
 |---|---|---|
-| Screens | Navigation, board and panels | `App/*View.swift`, starting at [App/OpeningsApp.swift](App/OpeningsApp.swift) |
+| Screens | Navigation, board and panels | `App/*View.swift`, starting at [App/GambitApp.swift](App/GambitApp.swift) |
 | Drill | A scripted run through an opening, behind Spar, Review and weak-line practice | [App/DrillModel.swift](App/DrillModel.swift) |
 | Play on | The game against the engine after a line ends | [App/GameModel.swift](App/GameModel.swift) |
 | Rush | Timed positions drawn from moves already played | [App/RushModel.swift](App/RushModel.swift) |

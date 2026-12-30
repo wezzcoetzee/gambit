@@ -3,7 +3,7 @@
 build/
 DerivedData/
 # Generated from project.yml by xcodegen
-Openings.xcodeproj/
+Gambit.xcodeproj/
 opening-trainer-mocks.html
 .impeccable/
 .swiftpm/

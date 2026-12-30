@@ -9,11 +9,11 @@ set -eu
 HERE=${0:A:h}
 ROOT=${HERE:h:h}
 OUT=$ROOT/docs/screenshots
-WORK=$(mktemp -d -t openings-shots)
+WORK=$(mktemp -d -t gambit-shots)
 RUNTIME=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | tail -1)
 
-IPHONE=$(xcrun simctl create "Openings Shots iPhone" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max $RUNTIME)
-IPAD=$(xcrun simctl create "Openings Shots iPad" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB $RUNTIME)
+IPHONE=$(xcrun simctl create "Gambit Shots iPhone" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max $RUNTIME)
+IPAD=$(xcrun simctl create "Gambit Shots iPad" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB $RUNTIME)
 cleanup() {
   xcrun simctl shutdown $IPHONE $IPAD 2>/dev/null || true
   xcrun simctl delete $IPHONE $IPAD
@@ -33,18 +33,18 @@ targets:
     deploymentTarget: "17.0"
     sources: [$HERE/StoreShots.swift]
     dependencies:
-      - target: Openings
+      - target: Gambit
       - package: OpeningKit
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "6.0"
-        PRODUCT_BUNDLE_IDENTIFIER: app.openings.storeshots
+        PRODUCT_BUNDLE_IDENTIFIER: app.gambit.storeshots
 schemes:
   Shots:
     build:
       targets:
-        Openings: all
+        Gambit: all
         StoreShots: [test]
     test:
       targets: [StoreShots]

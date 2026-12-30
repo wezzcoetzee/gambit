@@ -1,4 +1,4 @@
-# Openings
+# Gambit
 
 A chess opening trainer for iPhone, iPad and Mac. Each opening is a tree: the main line, the
 replies your opponent is likely to play, why each move is played, and a plan for the position
@@ -46,27 +46,27 @@ Gambit Declined or King's Indian against 1.d4. Each has its own colour, which it
 ## Run
 
 ```sh
-xcodegen generate        # creates Openings.xcodeproj from project.yml
-open Openings.xcodeproj  # run the Openings scheme on a simulator or My Mac
+xcodegen generate        # creates Gambit.xcodeproj from project.yml
+open Gambit.xcodeproj    # run the Gambit scheme on a simulator or My Mac
 ```
 
 ```sh
 (cd OpeningKit && swift test)  # rules, content and engine
 # app, signed ad hoc so it needs no team
-xcodebuild test -project Openings.xcodeproj -scheme Openings -destination 'platform=macOS,arch=arm64' \
+xcodebuild test -project Gambit.xcodeproj -scheme Gambit -destination 'platform=macOS,arch=arm64' \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
 ```
 
 ## Build for Mac
 
 ```sh
-scripts/build-dmg.sh [version]   # writes dist/Openings-<version>.dmg
+scripts/build-dmg.sh [version]   # writes dist/Gambit-<version>.dmg
 ```
 
 It builds a Release app for macOS, signed ad hoc, and packs it in a DMG with an Applications
 shortcut. Without a version it uses `MARKETING_VERSION` from `project.yml`. The app is not
 notarized, so on another Mac the first launch needs Open Anyway in System Settings, Privacy &
-Security, or `xattr -dr com.apple.quarantine /Applications/Openings.app`.
+Security, or `xattr -dr com.apple.quarantine /Applications/Gambit.app`.
 
 ## Screenshots
 

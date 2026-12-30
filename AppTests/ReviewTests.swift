@@ -1,7 +1,7 @@
 import Foundation
 import OpeningKit
 import Testing
-@testable import Openings
+@testable import Gambit
 
 @MainActor
 struct ReviewTests {
@@ -13,8 +13,8 @@ struct ReviewTests {
         let line = try #require(italian.path(to: due.id))
         let sibling = try #require(line.dropLast().last?.children.first { $0.san == "d3" })
 
-        let defaults = try #require(UserDefaults(suiteName: "OpeningsTests"))
-        defaults.removePersistentDomain(forName: "OpeningsTests")
+        let defaults = try #require(UserDefaults(suiteName: "GambitTests"))
+        defaults.removePersistentDomain(forName: "GambitTests")
         let progress = ProgressStore(defaults: defaults)
         let drill = DrillModel(opening: italian, script: line, endsWithScript: true, progress: progress, opponentDelay: .zero)
 
@@ -41,8 +41,8 @@ struct ReviewTests {
     @Test func missesCountMovesNotTries() async throws {
         let italian = try #require(try Library.load().first { $0.id == "italian" })
         let first = try #require(italian.roots.first)
-        let defaults = try #require(UserDefaults(suiteName: "OpeningsMisses"))
-        defaults.removePersistentDomain(forName: "OpeningsMisses")
+        let defaults = try #require(UserDefaults(suiteName: "GambitMisses"))
+        defaults.removePersistentDomain(forName: "GambitMisses")
         let drill = DrillModel(opening: italian, script: [first], endsWithScript: true, progress: ProgressStore(defaults: defaults), opponentDelay: .zero)
 
         let wrong = try #require(Position.start.legalMoves().first { $0 != first.move })
@@ -58,8 +58,8 @@ struct ReviewTests {
     @Test func reviewDoesNotGradeTheRunUp() async throws {
         let italian = try #require(try Library.load().first { $0.id == "italian" })
         let first = try #require(italian.roots.first)
-        let defaults = try #require(UserDefaults(suiteName: "OpeningsRunUp"))
-        defaults.removePersistentDomain(forName: "OpeningsRunUp")
+        let defaults = try #require(UserDefaults(suiteName: "GambitRunUp"))
+        defaults.removePersistentDomain(forName: "GambitRunUp")
         let progress = ProgressStore(defaults: defaults)
         progress.record(first, correct: true)
         let drill = DrillModel(opening: italian, script: [first], endsWithScript: true, gradesOnlyDue: true, progress: progress, opponentDelay: .zero)
@@ -76,8 +76,8 @@ struct ReviewTests {
         let italian = try #require(try Library.load().first { $0.id == "italian" })
         let line = try #require(italian.path(to: "italian:e4 e5 Nf3"))
         let node = try #require(line.last)
-        let defaults = try #require(UserDefaults(suiteName: "OpeningsReasons"))
-        defaults.removePersistentDomain(forName: "OpeningsReasons")
+        let defaults = try #require(UserDefaults(suiteName: "GambitReasons"))
+        defaults.removePersistentDomain(forName: "GambitReasons")
         let progress = ProgressStore(defaults: defaults)
         func drill(gradesOnlyDue: Bool) -> DrillModel {
             DrillModel(opening: italian, script: line, startingAfter: 2, endsWithScript: true, gradesOnlyDue: gradesOnlyDue, progress: progress)
@@ -106,8 +106,8 @@ struct ReviewTests {
     func onlyHintsPastTheIdeaCountAsAMiss(hints: Int, missed: Int) throws {
         let italian = try #require(try Library.load().first { $0.id == "italian" })
         let first = try #require(italian.roots.first)
-        let defaults = try #require(UserDefaults(suiteName: "OpeningsHints\(hints)"))
-        defaults.removePersistentDomain(forName: "OpeningsHints\(hints)")
+        let defaults = try #require(UserDefaults(suiteName: "GambitHints\(hints)"))
+        defaults.removePersistentDomain(forName: "GambitHints\(hints)")
         let drill = DrillModel(opening: italian, script: [first], endsWithScript: true, progress: ProgressStore(defaults: defaults))
         for _ in 0..<hints { drill.showHint() }
         #expect((drill.revealed != nil) == (hints == 3))
@@ -119,8 +119,8 @@ struct ReviewTests {
         let italian = try #require(try Library.load().first { $0.id == "italian" })
         let knights = try #require(italian.path(to: "italian:e4 e5 Nf3 Nc6 Bc4 Nf6 d3")?.last)
         let opener = try #require(italian.roots.first)
-        let defaults = try #require(UserDefaults(suiteName: "OpeningsWeak"))
-        defaults.removePersistentDomain(forName: "OpeningsWeak")
+        let defaults = try #require(UserDefaults(suiteName: "GambitWeak"))
+        defaults.removePersistentDomain(forName: "GambitWeak")
         let progress = ProgressStore(defaults: defaults)
 
         for _ in 0..<2 { progress.record(opener, correct: true) }

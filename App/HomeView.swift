@@ -48,7 +48,7 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(.black)
-            .navigationTitle("Openings")
+            .navigationTitle("Gambit")
             #if os(iOS)
             // A large title sits at the screen's edge, away from the width-capped content on iPad.
             .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
@@ -206,7 +206,7 @@ struct HomeView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Openings
+    // MARK: Repertoire
 
     private func section(_ title: String, side: Side) -> some View {
         VStack(alignment: .leading, spacing: 12) {
