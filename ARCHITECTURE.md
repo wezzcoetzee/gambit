@@ -70,7 +70,7 @@ sequenceDiagram
     alt the expected move
         D->>S: record it, clean or not
         S->>S: grade the card and save
-        opt the move has a quiz and its reason is new or due
+        opt the move has a quiz and its reason is due, or new and no help was needed
             D->>L: ask why
             L->>D: picks a reason
             D->>S: record the idea
@@ -85,7 +85,7 @@ sequenceDiagram
     end
 ```
 
-In Review only the moves that are due are graded. The moves leading up to them are context. In Spar, past the end of the script, any move in the opening is accepted and the opponent favours replies that lead to moves never played.
+In Review only the moves that are due are graded. The moves leading up to them are context, though a reason never asked before can still be asked and recorded on one. In Spar, past the end of the script, any move in the opening is accepted and the opponent favours replies that lead to moves never played.
 
 ## Review card lifecycle
 
